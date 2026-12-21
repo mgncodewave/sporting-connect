@@ -1,0 +1,44 @@
+name: Deploy staging database
+
+# Applies new migrations to the staging Supabase project after a merge on main.
+# Secrets (set by the owner in GitHub > Settings > Secrets): SUPABASE_ACCESS_TOKEN, SUPABASE_STAGING_DB_PASSWORD.
+# Variable: SUPABASE_STAGING_PROJECT_REF. Seeds are never pushed (reference data only via migrations later).
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/migrations/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-db
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_STAGING_DB_PASSWORD }}
+      PROJECT_REF: ${{ vars.SUPABASE_STAGING_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check configuration
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN" && test -n "$SUPABASE_DB_PASSWORD" && test -n "$PROJECT_REF" \
+            || { echo "::error::Staging secrets or variable missing"; exit 1; }
+      - run: pnpm exec supabase link --project-ref "$PROJECT_REF"
+      - name: Show pending migrations
+        run: pnpm exec supabase migration list
+      - name: Apply migrations
+        run: pnpm exec supabase db push
