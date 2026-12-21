@@ -109,7 +109,7 @@ update public.document_shares set revoked_at = now() where token_hash is not nul
 set local role anon;
 select is((select count(*)::int from public.resolve_document_share(repeat('1', 64))), 0, 'a revoked link opens nothing');
 reset role;
-select is((select count(*)::int from public.audit_logs where action = 'document.share_access'), 1, 'link accesses are logged');
+select is((select count(*)::int from public.audit_logs where action = 'document.share_access' and organization_id = pg_temp.id('org')), 1, 'link accesses are logged');
 select is((select count(*)::int from storage.buckets where id = 'documents' and not public), 1, 'the documents bucket is private');
 
 select * from finish();

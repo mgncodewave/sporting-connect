@@ -291,13 +291,13 @@ create policy notifications_select on public.notifications for select to authent
 create policy notifications_update on public.notifications for update to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
--- Objets du bucket : dépôt sous le dossier de l'organisation (documents.write, ou finance.write pour
--- les reçus) ; lecture seulement si la version correspondante est lisible (RLS ci-dessus).
+-- Objets du bucket : dépôt sous le dossier de l'organisation (documents.write) ; lecture seulement si la version correspondante est lisible (RLS ci-dessus).
 create policy documents_objects_insert on storage.objects for insert to authenticated
-  with check (bucket_id = 'documents' and (
-    private.has_permission(private.try_uuid((storage.foldername(name))[1]), 'documents.write')
-    or ((storage.foldername(name))[2] = 'receipts'
-        and private.has_permission(private.try_uuid((storage.foldername(name))[1]), 'finance.write'))));
+  with check (bucket_id = 'documents'
+    and private.has_permission(private.try_uuid((storage.foldername(name))[1]), 'documents.write'));
+create policy documents_objects_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'documents'
+    and private.has_permission(private.try_uuid((storage.foldername(name))[1]), 'documents.write'));
 create policy documents_objects_select on storage.objects for select to authenticated
   using (bucket_id = 'documents' and exists (select 1 from public.document_versions v where v.storage_path = name));
 
@@ -330,35 +330,7 @@ begin
 end;
 $$;
 
--- M06-05 / M07 : archive le reçu PDF d'un paiement (déposé sous <org>/receipts/<paiement>.pdf).
-create function public.attach_receipt(p_payment_id uuid, p_size integer, p_checksum text) returns uuid
-language plpgsql security definer set search_path = '' as $$
-declare
-  uid uuid := private.require_user();
-  p public.payments;
-  v_doc uuid;
-  v_path text;
-begin
-  select * into p from public.payments where id = p_payment_id;
-  if not found or not private.has_permission(p.organization_id, 'finance.write') then
-    raise exception 'forbidden' using errcode = '42501';
-  end if;
-  if exists (select 1 from public.transactions where id = p.transaction_id and receipt_document_id is not null) then
-    return (select receipt_document_id from public.transactions where id = p.transaction_id);
-  end if;
-  v_path := p.organization_id || '/receipts/' || p.id || '.pdf';
-  insert into public.documents (organization_id, title, doc_type, confidentiality, uploaded_by)
-  values (p.organization_id, p.receipt_number, 'receipt', 'restricted', uid)
-  returning id into v_doc;
-  insert into public.document_versions (organization_id, document_id, storage_path, original_name, mime_type,
-    size_bytes, checksum, scan_status, created_by)
-  values (p.organization_id, v_doc, v_path, 'receipt-' || p.receipt_number || '.pdf', 'application/pdf',
-    p_size, p_checksum, 'clean', uid);
-  update public.transactions set receipt_document_id = v_doc where id = p.transaction_id;
-  return v_doc;
-end;
-$$;
-
+-- Reçus : générés à la demande (S4). Le lien transactions.receipt_document_id est prêt pour un archivage ultérieur.
 alter table public.transactions add constraint transactions_receipt_document_fk
   foreign key (receipt_document_id, organization_id) references public.documents (id, organization_id) on delete set null (receipt_document_id);
 create index transactions_receipt_document_idx on public.transactions (receipt_document_id);
@@ -369,7 +341,34 @@ revoke all on function private.try_uuid(text), private.document_version_before()
 grant execute on function private.try_uuid(text), private.can_read_document(uuid, uuid, text, text, uuid)
   to authenticated;
 
-revoke all on function public.attach_receipt(uuid, integer, text) from public, anon;
-grant execute on function public.attach_receipt(uuid, integer, text) to authenticated;
 revoke all on function public.resolve_document_share(text) from public;
 grant execute on function public.resolve_document_share(text) to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Correctif S4 : l'échéance par défaut suit le fuseau de l'organisation (current_date est en UTC,
+-- ce qui marquait « en retard » une cotisation générée juste après minuit heure locale).
+-- ---------------------------------------------------------------------------
+create or replace function public.generate_member_fees(p_fee_plan_id uuid, p_team_id uuid default null) returns integer
+language plpgsql security invoker set search_path = '' as $$
+declare
+  p public.fee_plans;
+  v_today date;
+  v_count integer;
+begin
+  select * into p from public.fee_plans where id = p_fee_plan_id;
+  if not found or not private.has_permission(p.organization_id, 'finance.write') then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  select (now() at time zone o.timezone)::date into v_today from public.organizations o where o.id = p.organization_id;
+  insert into public.member_fees (organization_id, member_id, fee_plan_id, amount_due, due_date)
+  select p.organization_id, m.id, p.id, p.amount, coalesce(p.due_date, v_today)
+  from public.members m
+  where m.organization_id = p.organization_id and m.status = 'active'
+    and (p_team_id is null or exists (
+      select 1 from public.team_members tm
+      where tm.team_id = p_team_id and tm.member_id = m.id and tm.left_on is null))
+  on conflict (fee_plan_id, member_id) do nothing;
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$$;
