@@ -16,7 +16,7 @@ export default async function OrgLayout({ children, params }: LayoutProps<'/app/
     { href: `${base}/members`, label: t('nav.members'), current: path.startsWith(`${base}/members`) },
     { href: `${base}/teams`, label: t('nav.teams'), current: path.startsWith(`${base}/teams`) },
     { href: `${base}/calendar`, label: t('nav.calendar'), current: path.startsWith(`${base}/calendar`) },
-    { href: `${base}/finance`, label: t('nav.finance'), disabled: true },
+    { href: `${base}/finance`, label: t('nav.finance'), current: path.startsWith(`${base}/finance`) },
     { href: `${base}/settings`, label: t('nav.settings'), current: path.startsWith(`${base}/settings`) },
   ];
 

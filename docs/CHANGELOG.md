@@ -2,6 +2,12 @@
 
 Format : date — version — document/zone — changement (exigences référencées).
 
+## 2026-12-21 — S4
+
+- 03 — schéma : `financial_accounts`, `transaction_categories` (catégories système par code traduit), `transactions` (+ `reversal_of`, ajout seul), `fee_plans`, `member_fees`, `payments` (+ `organization_id`, `created_by`), `organizations.receipt_seq`, vue `account_balances`. M06-01 à M06-05, M06-07.
+- adr/006 — écritures en ajout seul, encaissement atomique, reçus PDF générés à la demande.
+- Relances : lien WhatsApp prérempli ; relances automatiques avec les notifications (S5). Budget (M06-06) et rapport annuel (M06-08) reportés ; logo et archivage du reçu en S5.
+
 ## 2026-12-21 — S3
 
 - 03 — schéma : `teams`, `team_members`, `venues` (version simple), `events` (+ `series_id`, `notes`, `created_by`), `event_attendances` (+ `noted_by`). M04-01 à M04-06.
