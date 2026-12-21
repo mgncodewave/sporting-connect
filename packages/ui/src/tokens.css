@@ -77,9 +77,13 @@
   --animate-drift-b: drift-b 32s ease-in-out infinite alternate;
   --animate-drift-c: drift-c 38s ease-in-out infinite alternate;
   --animate-shine: shine 1.2s var(--ease-out-soft);
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-rise-up: rise-up 16s linear infinite;
+  --animate-lane: lane 6s linear infinite;
+  --animate-lane-reverse: lane 9s linear infinite reverse;
 
   /* Verre dépoli (Mindora) : blanc translucide, contraste AA conservé (fond clair dessous). */
-  --color-glass: #ffffffa6;
+  --color-glass: #ffffff94;
   --color-glass-line: #ffffffcc;
 
   @keyframes rise {
@@ -127,6 +131,32 @@
       transform: translate3d(-10vw, 14vh, 0) scale(1.15);
     }
   }
+  @keyframes float {
+    50% {
+      translate: -50% calc(-50% - 3vh);
+    }
+  }
+  @keyframes rise-up {
+    0% {
+      transform: translateY(0) scale(0.6);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.9;
+    }
+    90% {
+      opacity: 0.7;
+    }
+    100% {
+      transform: translateY(-110vh) scale(1.2);
+      opacity: 0;
+    }
+  }
+  @keyframes lane {
+    to {
+      stroke-dashoffset: -320;
+    }
+  }
   @keyframes shine {
     from {
       transform: translateX(-120%) skewX(-20deg);
@@ -155,6 +185,8 @@
     font-family: var(--font-sans);
     background: var(--canvas-gradient);
     min-height: 100dvh;
+    /* Own stacking context: the fixed -z-10 backdrop paints above the body background, below content. */
+    isolation: isolate;
   }
   h1,
   h2,

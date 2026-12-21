@@ -49,11 +49,11 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
           {/* eslint-disable-next-line @next/next/no-img-element -- decorative, strict CSP forbids next/image inline styles */}
           <img
             aria-hidden
-            src="/brand/logo.webp"
+            src="/brand/logo-mark.webp"
             alt=""
             width={240}
             height={93}
-            className="absolute -right-24 -bottom-16 w-[28rem] max-w-none animate-spin-slow opacity-20 mix-blend-screen grayscale invert"
+            className="absolute -right-24 -bottom-16 w-[28rem] max-w-none animate-spin-slow opacity-15 brightness-0 invert"
           />
         </section>
       </main>
