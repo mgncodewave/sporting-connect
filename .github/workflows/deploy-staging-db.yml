@@ -1,7 +1,7 @@
 name: Deploy staging database
 
 # Applies new migrations to the staging Supabase project after a merge on main.
-# Secrets (set by the owner in GitHub > Settings > Secrets): SUPABASE_ACCESS_TOKEN, SUPABASE_STAGING_DB_PASSWORD.
+# Secrets (GitHub environment "Sporting Connect"): SUPABASE_ACCESS_TOKEN, SUPABASE_STAGING_DB_PASSWORD.
 # Variable: SUPABASE_STAGING_PROJECT_REF. seed.sql holds idempotent reference data only (countries, roles, disciplines).
 on:
   push:
@@ -19,7 +19,7 @@ concurrency:
 jobs:
   migrate:
     runs-on: ubuntu-latest
-    environment: staging
+    environment: Sporting Connect
     timeout-minutes: 15
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
