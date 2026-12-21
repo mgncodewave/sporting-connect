@@ -1,7 +1,7 @@
 -- S4 : comptes, écritures, cotisations, paiements, reçus. Réf. : M06-01 à M06-05, M06-07.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(24);
 
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data, aud, role) values
   ('a0000000-0000-0000-0000-00000000000a', 'alice@test.local', now(), '{"first_name":"Alice"}', 'authenticated', 'authenticated'),
@@ -97,6 +97,10 @@ select is((select string_agg(receipt_number, ',' order by receipt_number) from p
 select is((select balance from public.account_balances where id = pg_temp.id('acc')), 75000.00::numeric, 'payments are booked as income on the account');
 select throws_ok($$ select public.record_payment(pg_temp.id('fee'), pg_temp.id('acc'), 1, 'cash', '2026-09-20') $$,
   '22023', null, 'a payment cannot exceed the amount due');
+select throws_ok($$ insert into public.transactions (organization_id, account_id, category_id, direction, amount, occurred_on, reversal_of, created_by)
+  select organization_id, account_id, category_id, 'expense', amount, '2026-09-21', id, 'd0000000-0000-0000-0000-00000000000d'
+  from public.transactions where id = (select transaction_id from public.payments where id = pg_temp.id('pay2')) $$,
+  '23514', null, 'a fee payment entry cannot be reversed alone');
 
 -- Coach : aucun accès aux finances.
 select pg_temp.as_user('c0000000-0000-0000-0000-00000000000c', 'aal1');

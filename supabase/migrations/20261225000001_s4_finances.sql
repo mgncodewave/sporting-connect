@@ -108,6 +108,10 @@ begin
        or o.amount <> new.amount or o.account_id <> new.account_id or o.category_id <> new.category_id then
       raise exception 'invalid reversal' using errcode = '23514', constraint = 'transactions_reversal';
     end if;
+    -- Une écriture d'encaissement de cotisation ne se contre-passe pas seule (le reçu resterait valide).
+    if exists (select 1 from public.payments where transaction_id = new.reversal_of) then
+      raise exception 'payment entry' using errcode = '23514', constraint = 'transactions_reversal';
+    end if;
   end if;
   return new;
 end;
