@@ -331,3 +331,21 @@ Le fichier de jetons (couleurs, typographie, espacements, rayons) est fourni ave
 - Contrastes vérifiés dans Figma, aucun texte blanc sur orange.
 - Test d'utilisabilité avec 5 dirigeants : création d'organisation et import de membres réussis sans aide en moins de 20 minutes.
 - Cohérence avec la planche de marque validée par le commanditaire.
+
+## Mise à jour v1.1 (21/12/2026) — style « cartes flottantes » (ADR 002)
+
+Source de vérité technique : `packages/ui/src/tokens.css`.
+
+| Jeton | Valeur | Usage |
+|---|---|---|
+| `radius-xl` | 28 px | cartes |
+| `radius-2xl` | 36 px | cartes « héros » |
+| `shadow-float` | ombre marine douce + liseré clair | cartes et barres flottantes |
+| `canvas-gradient` | dégradé blanc → `#F4F7FB` → `navy-100` | fond d'application |
+| `orange-text` | `#B45309` | orange en texte sur blanc (5,0:1) |
+| `orange-strong` | `#9A4A08` | texte sur `orange-100` (5,4:1) |
+| `success-strong` | `#186A2C` | texte sur `success-100` (5,8:1) |
+| `error-strong` | `#B91C1C` | texte sur `error-100` (5,3:1) |
+| `muted-strong` | `#4B5563` | texte secondaire sur fond `canvas` (7,0:1) |
+
+Règles : navigation principale en pills (pill active `navy-900`, texte blanc) ; bouton primaire orange + texte `navy-900` ; `#FF7A00` n'est jamais utilisé comme couleur de texte (2,6:1 sur blanc) ; `#6B7280` uniquement sur fond blanc.

@@ -36,3 +36,8 @@ Thumbs.db
 
 # original .docx sources (local reference only, large binaries)
 docs/_sources/
+
+# Business-sensitive specs: kept local only (public repository)
+docs/01_cahier_des_charges.md
+docs/09_fiche_securite.md
+docs/10_prompts_conception.md

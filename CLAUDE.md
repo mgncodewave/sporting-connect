@@ -6,6 +6,8 @@ Plateforme SaaS de gestion des clubs, associations, ligues et fédérations spor
 
 01 cahier des charges • 02 fiche technique • 03 modèle de données • 04 design • 05 maquette • 09 sécurité • 10 prompts • CHANGELOG • adr/
 
+> Dépôt public : 01, 09 et 10 sont **locaux uniquement** (gitignorés, contenu sensible). Ne jamais les committer ni les recopier dans un fichier versionné.
+
 Priorité en cas de conflit : sécurité > cahier des charges > technique > données > design > maquette. Signaler tout conflit à Richard au lieu de trancher seul.
 
 ## Stack
