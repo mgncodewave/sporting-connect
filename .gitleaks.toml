@@ -1,0 +1,6 @@
+title = "Sporting Connect"
+[extend]
+useDefault = true
+[allowlist]
+description = "Test fixtures with fake UUIDs/emails only"
+paths = ['''pnpm-lock\.yaml''']

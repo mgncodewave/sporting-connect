@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+docs/
+supabase/config.jsonc
+**/.next/
+**/dist/
+**/next-env.d.ts
+**/playwright-report/
+**/test-results/
+apps/api/AGENTS.md
+apps/web/AGENTS.md
