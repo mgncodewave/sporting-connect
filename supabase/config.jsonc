@@ -287,6 +287,10 @@
         "confirmation": {
           "subject": "Votre code Sporting Connect",
           "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Réinitialisation de votre mot de passe Sporting Connect",
+          "content_path": "./supabase/templates/recovery.html"
         }
       },
 
@@ -355,8 +359,8 @@
 
       // Control MFA via App Authenticator (TOTP)
       "totp": {
-        "enroll_enabled": false,
-        "verify_enabled": false
+        "enroll_enabled": true,
+        "verify_enabled": true
       },
 
       // Configure MFA via Phone Messaging

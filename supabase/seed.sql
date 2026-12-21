@@ -11,3 +11,27 @@ insert into public.roles (organization_id, code, name, is_system, permissions) v
   (null, 'coach', 'Entraîneur', true, '["organization.read","members.read","teams.read","teams.write","documents.read"]'),
   (null, 'member', 'Membre', true, '["organization.read","teams.read","network.read","legal.read"]')
 on conflict do nothing;
+
+-- Disciplines (référentiel extensible, M02-05).
+insert into public.disciplines (code, name, category, is_team_sport) values
+  ('football', 'Football', 'collectif', true),
+  ('basketball', 'Basketball', 'collectif', true),
+  ('handball', 'Handball', 'collectif', true),
+  ('volleyball', 'Volley-ball', 'collectif', true),
+  ('rugby', 'Rugby', 'collectif', true),
+  ('athletics', 'Athlétisme', 'individuel', false),
+  ('swimming', 'Natation', 'individuel', false),
+  ('boxing', 'Boxe', 'combat', false),
+  ('judo', 'Judo', 'combat', false),
+  ('taekwondo', 'Taekwondo', 'combat', false),
+  ('karate', 'Karaté', 'combat', false),
+  ('tennis', 'Tennis', 'raquette', false),
+  ('table_tennis', 'Tennis de table', 'raquette', false),
+  ('cycling', 'Cyclisme', 'individuel', false),
+  ('chess', 'Échecs', 'esprit', false)
+on conflict (code) do nothing;
+
+-- Pack pays V1 (squelette ; contenu juridique en S7).
+insert into public.country_packs (country_id, version, legal_pack_ref)
+select id, '1.0', 'legal/ga/v1' from public.countries where code = 'GA'
+on conflict (country_id, version) do nothing;
