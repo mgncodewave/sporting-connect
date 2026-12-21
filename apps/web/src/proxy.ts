@@ -1,0 +1,78 @@
+import { createServerClient } from '@supabase/ssr';
+import { NextResponse, type NextRequest } from 'next/server';
+import { env, isProd } from '@/env';
+import { authCookieOptions } from '@/lib/supabase/cookies';
+
+const PROTECTED_PREFIX = '/app';
+const AUTH_PAGES = ['/login', '/signup', '/verify'];
+
+function buildCsp(nonce: string, isDev: boolean): string {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
+    isDev ? "style-src 'self' 'unsafe-inline'" : `style-src 'self' 'nonce-${nonce}'`,
+    "img-src 'self' blob: data:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    ...(isDev ? [] : ['upgrade-insecure-requests']),
+  ].join('; ');
+}
+
+/** Per request: CSP nonce, Supabase session refresh (JWT verified via getClaims) and route protection. */
+export async function proxy(request: NextRequest) {
+  const isDev = env.NODE_ENV === 'development';
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const csp = buildCsp(nonce, isDev);
+
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-nonce', nonce);
+  requestHeaders.set('Content-Security-Policy', csp);
+
+  let response = NextResponse.next({ request: { headers: requestHeaders } });
+
+  const supabase = createServerClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
+    cookieOptions: authCookieOptions(isProd),
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (toSet, headers) => {
+        toSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request: { headers: requestHeaders } });
+        toSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        Object.entries(headers).forEach(([k, v]) => response.headers.set(k, v));
+      },
+    },
+  });
+
+  // getClaims() validates the JWT signature (JWKS) — never trust getSession() server-side.
+  const { data } = await supabase.auth.getClaims();
+  const isAuthed = Boolean(data?.claims?.sub);
+  const { pathname } = request.nextUrl;
+
+  let redirectTo: string | null = null;
+  if (!isAuthed && pathname.startsWith(PROTECTED_PREFIX)) redirectTo = '/login';
+  if (isAuthed && AUTH_PAGES.includes(pathname)) redirectTo = PROTECTED_PREFIX;
+
+  if (redirectTo) {
+    const redirect = NextResponse.redirect(new URL(redirectTo, request.url));
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    response = redirect;
+  }
+  response.headers.set('Content-Security-Policy', csp);
+  return response;
+}
+
+export const config = {
+  matcher: [
+    {
+      source: '/((?!_next/static|_next/image|favicon.ico|icons/|brand/|robots.txt|manifest.webmanifest).*)',
+      missing: [
+        { type: 'header', key: 'next-router-prefetch' },
+        { type: 'header', key: 'purpose', value: 'prefetch' },
+      ],
+    },
+  ],
+};
