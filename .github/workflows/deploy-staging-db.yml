@@ -39,6 +39,6 @@ jobs:
             || { echo "::error::Staging secrets or variable missing"; exit 1; }
       - run: pnpm exec supabase link --project-ref "$PROJECT_REF"
       - name: Show pending migrations
-        run: pnpm exec supabase migration list
+        run: pnpm exec supabase migration list --remote
       - name: Apply migrations
-        run: pnpm exec supabase db push --include-seed
+        run: pnpm exec supabase db push --remote --include-seed --yes
