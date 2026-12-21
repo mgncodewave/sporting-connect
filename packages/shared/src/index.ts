@@ -1,3 +1,4 @@
+export * from './activities.js';
 export * from './auth.js';
 export * from './i18n.js';
 export * from './members.js';
