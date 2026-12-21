@@ -13,7 +13,7 @@ export default async function OrgLayout({ children, params }: LayoutProps<'/app/
   const base = `/app/${org.id}`;
   const nav = [
     { href: base, label: t('nav.overview'), current: path === base },
-    { href: `${base}/members`, label: t('nav.members'), disabled: true },
+    { href: `${base}/members`, label: t('nav.members'), current: path.startsWith(`${base}/members`) },
     { href: `${base}/teams`, label: t('nav.teams'), disabled: true },
     { href: `${base}/finance`, label: t('nav.finance'), disabled: true },
     { href: `${base}/settings`, label: t('nav.settings'), current: path.startsWith(`${base}/settings`) },

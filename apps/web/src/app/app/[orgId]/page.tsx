@@ -16,7 +16,9 @@ export default async function OrgOverviewPage({ params }: PageProps<'/app/[orgId
     .eq('organization_id', org.id)
     .returns<{ disciplines: { name: string } | null }[]>();
   if (error) throw new Error('org.disciplines_failed');
-  const members = can('roles.read') ? await supabase.rpc('list_org_members', { p_organization_id: org.id }) : null;
+  const members = can('members.read')
+    ? await supabase.from('members').select('id', { count: 'exact', head: true }).eq('organization_id', org.id)
+    : null;
 
   return (
     <div className="sc-stagger grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -30,14 +32,19 @@ export default async function OrgOverviewPage({ params }: PageProps<'/app/[orgId
         <p className="mt-4 text-body text-muted-strong">
           {role.name} · {org.currency_code} · {org.timezone}
         </p>
-        {Array.isArray(members?.data) && (
+        {members && members.count !== null && (
           <div className="mt-8 flex items-center gap-4">
             <span className="flex size-20 shrink-0 flex-col items-center justify-center rounded-full bg-navy-900 text-surface">
               <span className="font-heading text-h2 font-bold leading-none">
-                <CountUp value={members.data.length} />
+                <CountUp value={members.count} />
               </span>
             </span>
-            <p className="text-app text-muted-strong">{t('org.members')}</p>
+            <Link
+              href={`/app/${org.id}/members`}
+              className="inline-flex min-h-11 items-center text-app font-semibold text-navy-900 hover:underline"
+            >
+              {t('org.members')} →
+            </Link>
           </div>
         )}
       </Card>
