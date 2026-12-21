@@ -9,12 +9,14 @@ const modules = ['Adhésions', 'Finances', 'Documents', 'Réseau', 'Juridique'];
 export function AuthShell({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-6 px-4 py-6 lg:px-8">
-      <header className="flex items-center justify-between">
+      <header className="sticky top-3 z-20 flex items-center justify-between gap-2 rounded-full border border-glass-line bg-glass px-4 py-1.5 shadow-float backdrop-blur-md">
         <Logo />
       </header>
-      <main className="grid flex-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <main className="sc-stagger grid flex-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <Card className="flex flex-col justify-center rounded-2xl p-6 sm:p-10">
-          <h1 className="mb-6 text-h1 font-bold text-navy-900">{title}</h1>
+          <h1 className="mb-6 font-heading text-h1 font-light tracking-tight text-navy-900 sm:text-[2.5rem]">
+            {title}
+          </h1>
           {children}
         </Card>
         <section
@@ -35,12 +37,24 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
           </div>
           <ul className="flex flex-wrap gap-2">
             {modules.map((m) => (
-              <li key={m} className="rounded-full border border-surface/20 px-4 py-2 text-caption">
+              <li
+                key={m}
+                className="relative rounded-full border border-surface/20 bg-navy-900/40 px-4 py-2 text-caption backdrop-blur transition-colors hover:bg-surface/10"
+              >
                 {m}
               </li>
             ))}
           </ul>
-          <div aria-hidden className="absolute -top-12 -right-12 size-44 rounded-full bg-orange/90" />
+          <div aria-hidden className="absolute -top-12 -right-12 size-44 animate-drift-b rounded-full bg-orange/90" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- decorative, strict CSP forbids next/image inline styles */}
+          <img
+            aria-hidden
+            src="/brand/logo-mark.webp"
+            alt=""
+            width={240}
+            height={93}
+            className="absolute -right-24 -bottom-16 w-[28rem] max-w-none animate-spin-slow opacity-15 brightness-0 invert"
+          />
         </section>
       </main>
     </div>

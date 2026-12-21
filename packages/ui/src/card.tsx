@@ -5,7 +5,10 @@ export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       {...rest}
-      className={cx('rounded-xl border border-surface/70 bg-surface/90 p-6 shadow-float backdrop-blur', className)}
+      className={cx(
+        'rounded-xl border border-glass-line bg-glass p-6 shadow-float backdrop-blur-md transition-[transform,box-shadow] duration-(--duration-base) ease-(--ease-out-soft) hover:-translate-y-0.5 hover:shadow-level3',
+        className,
+      )}
     />
   );
 }

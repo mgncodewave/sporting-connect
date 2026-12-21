@@ -63,9 +63,108 @@
   --shadow-level3: 0 12px 32px 0 #0b2d6b29;
   --shadow-float: 0 1px 0 0 #ffffffcc inset, 0 8px 24px -8px #0b2d6b1f;
 
-  /* Mouvement */
+  /* Mouvement (ADR 004) : un mouvement « héros » par écran, micro-interactions partout, tout coupé si reduced-motion. */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --duration-slow: 600ms;
+  --animate-rise: rise var(--duration-slow) var(--ease-out-soft) both;
+  --animate-pop: pop 500ms var(--ease-spring) both;
+  --animate-slide-in: slide-in var(--duration-base) var(--ease-out-soft) both;
+  --animate-spin-slow: spin 90s linear infinite;
+  --animate-drift-a: drift-a 26s ease-in-out infinite alternate;
+  --animate-drift-b: drift-b 32s ease-in-out infinite alternate;
+  --animate-drift-c: drift-c 38s ease-in-out infinite alternate;
+  --animate-shine: shine 1.2s var(--ease-out-soft);
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-rise-up: rise-up 16s linear infinite;
+  --animate-wave: wave 8s linear infinite;
+  --animate-wave-slow: wave 14s linear infinite reverse;
+
+  /* Verre dépoli (Mindora) : blanc translucide, contraste AA conservé (fond clair dessous). */
+  --color-glass: #ffffff94;
+  --color-glass-line: #ffffffcc;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes drift-a {
+    to {
+      transform: translate3d(18vw, 12vh, 0) scale(1.2);
+    }
+  }
+  @keyframes drift-b {
+    to {
+      transform: translate3d(-16vw, -10vh, 0) scale(0.85);
+    }
+  }
+  @keyframes drift-c {
+    to {
+      transform: translate3d(-10vw, 14vh, 0) scale(1.15);
+    }
+  }
+  @keyframes float {
+    50% {
+      translate: -50% calc(-50% - 3vh);
+    }
+  }
+  @keyframes rise-up {
+    0% {
+      transform: translateY(0) scale(0.6);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.9;
+    }
+    90% {
+      opacity: 0.7;
+    }
+    100% {
+      transform: translateY(-110vh) scale(1.2);
+      opacity: 0;
+    }
+  }
+  @keyframes wave {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes shine {
+    from {
+      transform: translateX(-120%) skewX(-20deg);
+    }
+    to {
+      transform: translateX(220%) skewX(-20deg);
+    }
+  }
 }
 
 @layer base {
@@ -86,6 +185,8 @@
     font-family: var(--font-sans);
     background: var(--canvas-gradient);
     min-height: 100dvh;
+    /* Own stacking context: the fixed -z-10 backdrop paints above the body background, below content. */
+    isolation: isolate;
   }
   h1,
   h2,
@@ -102,7 +203,104 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+@property --sc-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes sc-spin-angle {
+  to {
+    --sc-angle: 360deg;
+  }
+}
+@keyframes sc-shimmer {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@layer components {
+  /* Entrée en cascade des enfants (sans style inline : CSP stricte). */
+  .sc-stagger > * {
+    animation: var(--animate-rise);
+  }
+  .sc-stagger > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+  .sc-stagger > :nth-child(3) {
+    animation-delay: 160ms;
+  }
+  .sc-stagger > :nth-child(4) {
+    animation-delay: 240ms;
+  }
+  .sc-stagger > :nth-child(n + 5) {
+    animation-delay: 320ms;
+  }
+
+  /* Bordure lumineuse qui tourne (cartes héros). @property permet d'animer l'angle. */
+  .sc-glow-border {
+    position: relative;
+    isolation: isolate;
+  }
+  .sc-glow-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--sc-angle),
+      transparent 0 55%,
+      var(--color-orange) 70%,
+      var(--color-sport-blue) 85%,
+      transparent
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    animation: sc-spin-angle 6s linear infinite;
+    pointer-events: none;
+  }
+
+  /* Texte dégradé qui scintille (grands titres uniquement : contraste >= 3:1 en grand texte). */
+  .sc-text-shimmer {
+    background: linear-gradient(
+      100deg,
+      var(--color-navy-500),
+      var(--color-orange-text) 40%,
+      var(--color-orange-600) 55%,
+      var(--color-navy-500)
+    );
+    background-size: 250% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: sc-shimmer 6s ease-in-out infinite alternate;
+  }
+
+  /* Reflet qui traverse un élément au survol (logo, boutons primaires). */
+  .sc-shine {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .sc-shine::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, #ffffff99, transparent);
+    transform: translateX(-120%) skewX(-20deg);
+    pointer-events: none;
+  }
+  .sc-shine:hover::after,
+  .sc-shine:focus-visible::after {
+    animation: var(--animate-shine);
   }
 }

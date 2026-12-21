@@ -9,7 +9,10 @@ const tones = {
 
 export function Alert({ tone = 'info', children }: { tone?: keyof typeof tones; children: ReactNode }) {
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={cx('rounded-md px-4 py-3 text-app', tones[tone])}>
+    <div
+      role={tone === 'error' ? 'alert' : 'status'}
+      className={cx('animate-pop rounded-md px-4 py-3 text-app', tones[tone])}
+    >
       {children}
     </div>
   );

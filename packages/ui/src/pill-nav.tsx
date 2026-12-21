@@ -11,7 +11,7 @@ export interface PillNavItem {
 export function PillNav({ items, label }: { items: PillNavItem[]; label: string }) {
   return (
     <nav aria-label={label} className="overflow-x-auto">
-      <ul className="flex w-max gap-1 rounded-full bg-surface/80 p-1.5 shadow-float">
+      <ul className="flex w-max gap-1 rounded-full bg-glass p-1.5 shadow-float backdrop-blur-xl">
         {items.map((it) => (
           <li key={it.href}>
             {it.disabled ? (
@@ -26,7 +26,7 @@ export function PillNav({ items, label }: { items: PillNavItem[]; label: string 
                 href={it.href}
                 aria-current={it.current ? 'page' : undefined}
                 className={cx(
-                  'inline-flex min-h-11 items-center rounded-full px-5 text-app font-medium',
+                  'inline-flex min-h-11 items-center rounded-full px-5 text-app font-medium transition-[background-color,color,transform] duration-(--duration-base) active:scale-95',
                   it.current ? 'bg-navy-900 text-surface' : 'text-ink hover:bg-canvas',
                 )}
               >

@@ -128,7 +128,7 @@ export function OrgWizard({
       {state.error && <Alert tone="error">{t(state.error)}</Alert>}
 
       {/* Step 1 — type */}
-      <fieldset hidden={step !== 0} className="flex flex-col gap-3">
+      <fieldset hidden={step !== 0} className="animate-slide-in flex flex-col gap-3">
         <legend className="mb-3 text-h3 font-bold text-navy-900">{t('wizard.typeQuestion')}</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {ORGANIZATION_TYPES.map((v) => (
@@ -161,7 +161,7 @@ export function OrgWizard({
       </fieldset>
 
       {/* Step 2 — identity */}
-      <fieldset hidden={step !== 1} className="grid gap-4 sm:grid-cols-2">
+      <fieldset hidden={step !== 1} className="animate-slide-in grid gap-4 sm:grid-cols-2">
         <legend className="sr-only">{t('wizard.step2')}</legend>
         <TextField
           id="name"
@@ -206,7 +206,7 @@ export function OrgWizard({
       </fieldset>
 
       {/* Step 3 — disciplines */}
-      <fieldset hidden={step !== 2} className="flex flex-col gap-3">
+      <fieldset hidden={step !== 2} className="animate-slide-in flex flex-col gap-3">
         <legend className="mb-1 text-h3 font-bold text-navy-900">{t('org.disciplines')}</legend>
         <p className="text-app text-muted-strong">{t('wizard.disciplinesHint')}</p>
         <div className="flex flex-wrap gap-2">
@@ -243,7 +243,7 @@ export function OrgWizard({
       </fieldset>
 
       {/* Step 4 — regional settings (M02-04) */}
-      <fieldset hidden={step !== 3} className="grid gap-4 sm:grid-cols-2">
+      <fieldset hidden={step !== 3} className="animate-slide-in grid gap-4 sm:grid-cols-2">
         <legend className="mb-1 text-app text-muted-strong sm:col-span-2">{t('wizard.regionalHint')}</legend>
         <SelectField
           id="countryCode"

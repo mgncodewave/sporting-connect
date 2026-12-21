@@ -2,12 +2,13 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Montserrat } from 'next/font/google';
 import { connection } from 'next/server';
 import { t } from '@sc/shared';
+import { Backdrop } from '@/components/backdrop';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 const montserrat = Montserrat({
   subsets: ['latin'],
-  weight: ['600', '700', '800'],
+  weight: ['300', '600', '700', '800'],
   variable: '--font-montserrat',
   display: 'swap',
 });
@@ -25,7 +26,10 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
   await connection();
   return (
     <html lang="fr" className={`${inter.variable} ${montserrat.variable}`}>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <Backdrop />
+        {children}
+      </body>
     </html>
   );
 }

@@ -50,3 +50,22 @@ export function totp(secret: string, now = Date.now()): string {
   const offset = hmac[hmac.length - 1]! & 0x0f;
   return ((hmac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).toString().padStart(6, '0');
 }
+
+/** Signs up an administrator, creates a club through the wizard and completes the mandatory 2FA. Returns the org URL. */
+export async function createClubAsAdmin(page: Page, request: APIRequestContext, project: string): Promise<string> {
+  await page.goto('/signup');
+  await signUp(page, request, 'Awa', uniqueEmail('admin', project));
+  await page.getByRole('link', { name: 'Créer une organisation' }).click();
+  await page.getByLabel('Club').check();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByLabel("Nom de l'organisation").fill(`AS Test ${project} ${Date.now()}`);
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByLabel('Football').check();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByRole('button', { name: "Créer l'organisation" }).click();
+  const secret = (await page.getByTestId('totp-secret').textContent())!.trim();
+  await page.getByLabel('Code à 6 chiffres').fill(totp(secret));
+  await page.getByRole('button', { name: 'Activer la double authentification' }).click();
+  await page.waitForURL(/\/settings\?welcome=1$/);
+  return new URL(page.url()).pathname.replace(/\/settings$/, '');
+}
