@@ -32,13 +32,17 @@ export default async function DashboardPage() {
 
   return (
     <div className="sc-stagger grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <Card className="relative overflow-hidden rounded-2xl p-8 sm:p-10">
+      <Card className="sc-glow-border relative overflow-hidden rounded-2xl p-8 sm:p-10">
         <span className="inline-flex items-center gap-2 rounded-full bg-canvas px-4 py-2 text-caption text-muted-strong">
           <span aria-hidden className="size-2 rounded-full bg-orange" /> {t('app.tagline')}
         </span>
         <h1 className="mt-6 font-heading text-display font-light leading-none tracking-tight text-navy-900 sm:text-[4rem]">
           {t('dashboard.welcome')}
-          {firstName && <>, {firstName}</>}
+          {firstName && (
+            <>
+              , <span className="sc-text-shimmer font-normal">{firstName}</span>
+            </>
+          )}
         </h1>
         <p className="mt-4 max-w-md text-body text-muted-strong">{t('dashboard.subtitle')}</p>
         <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -54,14 +58,23 @@ export default async function DashboardPage() {
 
       {/* Orange accent card (Mindora): navy text on orange, never white. */}
       <div className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-2xl bg-linear-to-br from-orange-100 via-orange to-orange-600 p-8 shadow-level3 transition-transform duration-(--duration-base) hover:-translate-y-0.5">
-        <svg
-          aria-hidden
-          viewBox="0 0 200 60"
-          className="absolute inset-x-0 bottom-0 h-24 w-full text-navy-900/15"
-          preserveAspectRatio="none"
-        >
-          <path d="M0 45 C30 20 50 50 80 30 S130 10 160 28 S190 40 200 20 V60 H0Z" fill="currentColor" />
-        </svg>
+        {/* Two looping waves: each path holds two identical periods and slides by half its width. */}
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-24 overflow-hidden">
+          <svg
+            viewBox="0 0 400 60"
+            preserveAspectRatio="none"
+            className="absolute bottom-0 h-full w-[200%] animate-wave text-navy-900/15"
+          >
+            <path d="M0 40 C60 10 120 60 200 40 C260 10 320 60 400 40 V60 H0Z" fill="currentColor" />
+          </svg>
+          <svg
+            viewBox="0 0 400 60"
+            preserveAspectRatio="none"
+            className="absolute bottom-0 h-3/4 w-[200%] animate-wave-slow text-surface/25"
+          >
+            <path d="M0 30 C70 55 130 5 200 30 C270 55 330 5 400 30 V60 H0Z" fill="currentColor" />
+          </svg>
+        </div>
         <p className="relative font-heading text-h2 font-light leading-tight text-navy-900">
           {t('dashboard.emptyHint')}
         </p>

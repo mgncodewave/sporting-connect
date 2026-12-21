@@ -79,8 +79,8 @@
   --animate-shine: shine 1.2s var(--ease-out-soft);
   --animate-float: float 9s ease-in-out infinite;
   --animate-rise-up: rise-up 16s linear infinite;
-  --animate-lane: lane 6s linear infinite;
-  --animate-lane-reverse: lane 9s linear infinite reverse;
+  --animate-wave: wave 8s linear infinite;
+  --animate-wave-slow: wave 14s linear infinite reverse;
 
   /* Verre dépoli (Mindora) : blanc translucide, contraste AA conservé (fond clair dessous). */
   --color-glass: #ffffff94;
@@ -152,9 +152,9 @@
       opacity: 0;
     }
   }
-  @keyframes lane {
+  @keyframes wave {
     to {
-      stroke-dashoffset: -320;
+      transform: translateX(-50%);
     }
   }
   @keyframes shine {
@@ -209,6 +209,22 @@
   }
 }
 
+@property --sc-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes sc-spin-angle {
+  to {
+    --sc-angle: 360deg;
+  }
+}
+@keyframes sc-shimmer {
+  to {
+    background-position: 100% 0;
+  }
+}
+
 @layer components {
   /* Entrée en cascade des enfants (sans style inline : CSP stricte). */
   .sc-stagger > * {
@@ -225,6 +241,47 @@
   }
   .sc-stagger > :nth-child(n + 5) {
     animation-delay: 320ms;
+  }
+
+  /* Bordure lumineuse qui tourne (cartes héros). @property permet d'animer l'angle. */
+  .sc-glow-border {
+    position: relative;
+    isolation: isolate;
+  }
+  .sc-glow-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--sc-angle),
+      transparent 0 55%,
+      var(--color-orange) 70%,
+      var(--color-sport-blue) 85%,
+      transparent
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    animation: sc-spin-angle 6s linear infinite;
+    pointer-events: none;
+  }
+
+  /* Texte dégradé qui scintille (grands titres uniquement : contraste >= 3:1 en grand texte). */
+  .sc-text-shimmer {
+    background: linear-gradient(
+      100deg,
+      var(--color-navy-500),
+      var(--color-orange-text) 40%,
+      var(--color-orange-600) 55%,
+      var(--color-navy-500)
+    );
+    background-size: 250% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: sc-shimmer 6s ease-in-out infinite alternate;
   }
 
   /* Reflet qui traverse un élément au survol (logo, boutons primaires). */

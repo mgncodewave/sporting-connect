@@ -18,17 +18,17 @@ export default async function AppLayout({ children }: LayoutProps<'/app'>) {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-6 px-4 py-6 lg:px-8">
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <header className="sticky top-3 z-20 flex items-center justify-between gap-2 rounded-full border border-glass-line bg-glass px-4 py-1.5 shadow-float backdrop-blur-md">
         <Logo href="/app" />
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           <Link
             href="/app/account"
-            className="inline-flex min-h-11 items-center rounded-full px-4 text-app font-medium text-navy-900 hover:bg-surface"
+            className="inline-flex min-h-11 items-center rounded-full px-3 text-app font-medium whitespace-nowrap sm:px-4 text-navy-900 transition-colors hover:bg-surface"
           >
             {t('nav.account')}
           </Link>
           <form action={signOutAction}>
-            <Button type="submit" variant="ghost">
+            <Button type="submit" variant="ghost" className="px-4 whitespace-nowrap sm:px-6">
               {t('auth.signOut')}
             </Button>
           </form>

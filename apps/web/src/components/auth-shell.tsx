@@ -9,7 +9,7 @@ const modules = ['Adhésions', 'Finances', 'Documents', 'Réseau', 'Juridique'];
 export function AuthShell({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-6 px-4 py-6 lg:px-8">
-      <header className="flex items-center justify-between">
+      <header className="sticky top-3 z-20 flex items-center justify-between gap-2 rounded-full border border-glass-line bg-glass px-4 py-1.5 shadow-float backdrop-blur-md">
         <Logo />
       </header>
       <main className="sc-stagger grid flex-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">

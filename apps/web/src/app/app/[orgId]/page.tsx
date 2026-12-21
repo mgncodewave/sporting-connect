@@ -20,7 +20,7 @@ export default async function OrgOverviewPage({ params }: PageProps<'/app/[orgId
 
   return (
     <div className="sc-stagger grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <Card className="rounded-2xl p-8 sm:p-10">
+      <Card className="sc-glow-border rounded-2xl p-8 sm:p-10">
         <span className="inline-flex rounded-full bg-navy-100 px-4 py-2 text-caption text-navy-900">
           {t(`org.type.${org.type}`)} · {org.countries?.name}
         </span>

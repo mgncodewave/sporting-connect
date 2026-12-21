@@ -24,12 +24,12 @@ export default async function OrgLayout({ children, params }: LayoutProps<'/app/
       <div className="flex flex-wrap items-center justify-between gap-4">
         {/* M01-06: switch between organizations */}
         <details className="relative">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full bg-surface px-5 font-heading text-body font-bold text-navy-900 shadow-float">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full border border-glass-line bg-glass px-5 font-heading text-body font-bold text-navy-900 shadow-float backdrop-blur-md transition-transform active:scale-95">
             {org.short_name || org.name}
             <span aria-hidden>▾</span>
             <span className="sr-only">{t('nav.switchOrg')}</span>
           </summary>
-          <ul className="absolute z-10 mt-2 flex min-w-64 flex-col gap-1 rounded-lg bg-surface p-2 shadow-level3">
+          <ul className="absolute z-30 mt-2 flex min-w-64 animate-rise flex-col gap-1 rounded-lg bg-surface p-2 shadow-level3">
             {(orgs ?? []).map((o) => (
               <li key={o.id}>
                 <a
