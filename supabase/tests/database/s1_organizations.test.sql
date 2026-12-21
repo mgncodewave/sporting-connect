@@ -110,7 +110,8 @@ select is((select count(*)::int from public.organizations), 0, 'removed member l
 
 reset role;
 select is((select count(*)::int from public.audit_logs where action in
-  ('organization.create', 'invitation.create', 'invitation.accept', 'member.role_change', 'member.remove')), 6,
+  ('organization.create', 'invitation.create', 'invitation.accept', 'member.role_change', 'member.remove')
+  and organization_id = (select v::uuid from ctx where k = 'org_a')), 6,
   'sensitive actions are audited');
 
 select * from finish();
