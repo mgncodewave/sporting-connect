@@ -6,11 +6,12 @@ import { t } from '@sc/shared';
 import { Alert, Button, TextField } from '@sc/ui';
 import { signInAction, type FormState } from '@/lib/auth/actions';
 
-export function SignInForm() {
+export function SignInForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(signInAction, {});
   const fe = state.fieldErrors ?? {};
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
+      {next && <input type="hidden" name="next" value={next} />}
       {state.error && <Alert tone="error">{t(state.error)}</Alert>}
       <TextField
         id="email"
@@ -31,12 +32,21 @@ export function SignInForm() {
         label={t('auth.password')}
         error={fe.password && t(fe.password)}
       />
+      <Link
+        href="/forgot-password"
+        className="-mt-2 self-end text-app font-semibold text-link underline-offset-4 hover:underline"
+      >
+        {t('auth.forgot')}
+      </Link>
       <Button type="submit" loading={pending} className="mt-2 w-full">
         {t('auth.signIn')}
       </Button>
       <p className="text-center text-app text-muted">
         {t('auth.noAccount')}{' '}
-        <Link href="/signup" className="font-semibold text-link underline-offset-4 hover:underline">
+        <Link
+          href={next ? `/signup?next=${encodeURIComponent(next)}` : '/signup'}
+          className="font-semibold text-link underline-offset-4 hover:underline"
+        >
           {t('auth.signUp')}
         </Link>
       </p>

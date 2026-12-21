@@ -1,48 +1,32 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { otpSchema, signInSchema, signUpSchema, type MessageKey } from '@sc/shared';
+import {
+  emailSchema,
+  otpSchema,
+  passwordSchema,
+  safeNextPath,
+  signInSchema,
+  signUpSchema,
+  totpSchema,
+  type MessageKey,
+} from '@sc/shared';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { clearPendingEmail, goVerify } from './pending-email';
+import { audit, clientKey, field, toFieldErrors, type FormState } from '@/lib/forms';
+import { clearPendingEmail, goVerify, goWithPendingEmail } from './pending-email';
 import { isRateLimited } from './rate-limit';
 
-export interface FormState {
-  error?: MessageKey;
-  fieldErrors?: Record<string, MessageKey>;
-  email?: string;
-}
+export type { FormState } from '@/lib/forms';
 
-type ZodLikeIssue = { path: PropertyKey[]; message: string };
-
-function toFieldErrors(issues: ZodLikeIssue[]): Record<string, MessageKey> {
-  const out: Record<string, MessageKey> = {};
-  for (const i of issues) {
-    const key = String(i.path[0] ?? 'form');
-    // Zod's built-in email message is not a key: map it to ours.
-    out[key] ??= (key === 'email' ? 'email.invalid' : i.message) as MessageKey;
-  }
-  return out;
-}
-
-async function clientKey(scope: string): Promise<string> {
-  const h = await headers();
-  const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown';
-  return `${scope}:${ip}`;
-}
-
-async function audit(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, action: string) {
-  const { error } = await supabase.rpc('log_audit_event', { p_action: action });
-  // Audit failure must not block the user, but is never silent. No PII in the log line.
-  if (error) console.error(`[audit] ${action} failed: ${error.code}`);
-}
-
-function field(form: FormData, name: string): string {
-  const v = form.get(name);
-  return typeof v === 'string' ? v : '';
+/** 6-digit codes: strict per address (anti brute force), loose per IP (CGNAT on mobile networks). */
+async function otpLimited(scope: string, email: string): Promise<boolean> {
+  const perEmail = isRateLimited(`${scope}:${email}`, 10);
+  const perIp = isRateLimited(await clientKey(scope), 60);
+  return perEmail || perIp;
 }
 
 export async function signInAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const next = safeNextPath(field(form, 'next'));
   const parsed = signInSchema.safeParse({ email: field(form, 'email'), password: field(form, 'password') });
   if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error.issues), email: field(form, 'email') };
   if (isRateLimited(await clientKey('signin'))) return { error: 'error.rateLimited' };
@@ -50,15 +34,16 @@ export async function signInAction(_prev: FormState, form: FormData): Promise<Fo
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
-    if (error.code === 'email_not_confirmed') return goVerify(parsed.data.email);
+    if (error.code === 'email_not_confirmed') return goVerify(parsed.data.email, next);
     // Generic message: no account enumeration.
     return { error: error.status === 429 ? 'error.rateLimited' : 'error.invalidCredentials', email: parsed.data.email };
   }
   await audit(supabase, 'auth.sign_in');
-  redirect('/app');
+  redirect(next);
 }
 
 export async function signUpAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const next = safeNextPath(field(form, 'next'));
   const raw = {
     firstName: field(form, 'firstName'),
     lastName: field(form, 'lastName'),
@@ -67,7 +52,8 @@ export async function signUpAction(_prev: FormState, form: FormData): Promise<Fo
   };
   const parsed = signUpSchema.safeParse(raw);
   if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error.issues), email: raw.email };
-  if (isRateLimited(await clientKey('signup'), 5)) return { error: 'error.rateLimited' };
+  // Per-IP limit kept loose: mobile carriers put many users behind one IP (CGNAT).
+  if (isRateLimited(await clientKey('signup'), 20)) return { error: 'error.rateLimited' };
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signUp({
@@ -81,13 +67,14 @@ export async function signUpAction(_prev: FormState, form: FormData): Promise<Fo
   }
   if (error?.code === 'weak_password')
     return { fieldErrors: { password: 'password.tooShort' }, email: parsed.data.email };
-  return goVerify(parsed.data.email);
+  return goVerify(parsed.data.email, next);
 }
 
 export async function verifyOtpAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const next = safeNextPath(field(form, 'next'));
   const parsed = otpSchema.safeParse({ email: field(form, 'email'), token: field(form, 'token') });
   if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error.issues), email: field(form, 'email') };
-  if (isRateLimited(await clientKey('otp'))) return { error: 'error.rateLimited', email: parsed.data.email };
+  if (await otpLimited('otp', parsed.data.email)) return { error: 'error.rateLimited', email: parsed.data.email };
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.verifyOtp({
@@ -96,9 +83,74 @@ export async function verifyOtpAction(_prev: FormState, form: FormData): Promise
     type: 'email',
   });
   if (error) return { error: 'error.invalidOtp', email: parsed.data.email };
-  await clearPendingEmail();
+  await clearPendingEmail('/verify');
   await audit(supabase, 'auth.email_verified');
-  redirect('/app');
+  redirect(next);
+}
+
+/** M01-02: always the same answer whether the account exists or not (anti-enumeration). */
+export async function forgotPasswordAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const parsed = emailSchema.safeParse(field(form, 'email'));
+  if (!parsed.success) return { fieldErrors: { email: 'email.invalid' }, email: field(form, 'email') };
+  if (isRateLimited(await clientKey('recover'), 5)) return { error: 'error.rateLimited' };
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data);
+  if (error?.status === 429) return { error: 'error.rateLimited', email: parsed.data };
+  if (error) console.error(`[auth] recovery request failed: ${error.code ?? error.status}`);
+  return goWithPendingEmail(parsed.data, '/reset-password');
+}
+
+/** Recovery code → short session, then the user sets a new password (behind 2FA if enabled). */
+export async function verifyRecoveryAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const parsed = otpSchema.safeParse({ email: field(form, 'email'), token: field(form, 'token') });
+  if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error.issues), email: field(form, 'email') };
+  if (await otpLimited('recover-otp', parsed.data.email))
+    return { error: 'error.rateLimited', email: parsed.data.email };
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.verifyOtp({
+    email: parsed.data.email,
+    token: parsed.data.token,
+    type: 'recovery',
+  });
+  if (error) return { error: 'error.invalidOtp', email: parsed.data.email };
+  await clearPendingEmail('/reset-password');
+  await audit(supabase, 'auth.password_recovery');
+  redirect('/app/account/password');
+}
+
+export async function updatePasswordAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const password = field(form, 'password');
+  const parsed = passwordSchema.safeParse(password);
+  if (!parsed.success) return { fieldErrors: { password: parsed.error.issues[0]?.message as MessageKey } };
+  if (password !== field(form, 'confirm')) return { fieldErrors: { confirm: 'password.mismatch' } };
+  if (isRateLimited(await clientKey('password'), 5)) return { error: 'error.rateLimited' };
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.updateUser({ password: parsed.data });
+  if (error) {
+    if (error.code === 'weak_password' || error.code === 'same_password')
+      return { fieldErrors: { password: 'password.tooShort' } };
+    console.error(`[auth] password update failed: ${error.code ?? error.status}`);
+    return { error: 'error.generic' };
+  }
+  await audit(supabase, 'auth.password_changed');
+  return { success: 'account.passwordSaved' };
+}
+
+/** M01-03: enrolment confirmation and login challenge share the same call (aal1 → aal2). */
+export async function verifyMfaAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const next = safeNextPath(field(form, 'next'));
+  const parsed = totpSchema.safeParse({ factorId: field(form, 'factorId'), code: field(form, 'code') });
+  if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error.issues) };
+  if (isRateLimited(await clientKey('mfa'))) return { error: 'error.rateLimited' };
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.mfa.challengeAndVerify(parsed.data);
+  if (error) return { fieldErrors: { code: 'error.invalidOtp' } };
+  await audit(supabase, field(form, 'mode') === 'enroll' ? 'auth.mfa_enrolled' : 'auth.mfa_verified');
+  redirect(next);
 }
 
 export async function signOutAction(): Promise<void> {

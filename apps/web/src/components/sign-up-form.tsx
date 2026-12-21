@@ -6,11 +6,12 @@ import { t } from '@sc/shared';
 import { Alert, Button, TextField } from '@sc/ui';
 import { signUpAction, type FormState } from '@/lib/auth/actions';
 
-export function SignUpForm() {
+export function SignUpForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(signUpAction, {});
   const fe = state.fieldErrors ?? {};
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
+      {next && <input type="hidden" name="next" value={next} />}
       {state.error && <Alert tone="error">{t(state.error)}</Alert>}
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
@@ -56,7 +57,10 @@ export function SignUpForm() {
       </Button>
       <p className="text-center text-app text-muted">
         {t('auth.hasAccount')}{' '}
-        <Link href="/login" className="font-semibold text-link underline-offset-4 hover:underline">
+        <Link
+          href={next ? `/login?next=${encodeURIComponent(next)}` : '/login'}
+          className="font-semibold text-link underline-offset-4 hover:underline"
+        >
           {t('auth.signIn')}
         </Link>
       </p>

@@ -1,10 +1,14 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { t } from '@sc/shared';
+import { t, type OrganizationType } from '@sc/shared';
 import { Card } from '@sc/ui';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 export const metadata: Metadata = { title: t('nav.overview') };
+
+const primaryLink =
+  'inline-flex min-h-11 items-center justify-center rounded-full bg-orange px-6 text-app font-semibold text-navy-900 hover:bg-orange-600';
 
 export default async function DashboardPage() {
   const supabase = await createSupabaseServerClient();
@@ -13,8 +17,12 @@ export default async function DashboardPage() {
 
   // RLS guarantees we only get rows the user may see.
   const [profileRes, orgsRes] = await Promise.all([
-    supabase.from('profiles').select('first_name, last_name').maybeSingle(),
-    supabase.from('organizations').select('id, name, type, status').order('name'),
+    supabase.from('profiles').select('first_name').maybeSingle(),
+    supabase
+      .from('organizations')
+      .select('id, name, type')
+      .order('name')
+      .returns<{ id: string; name: string; type: OrganizationType }[]>(),
   ]);
   if (profileRes.error || orgsRes.error) throw new Error('dashboard.load_failed');
 
@@ -31,32 +39,39 @@ export default async function DashboardPage() {
           {t('dashboard.welcome')}
           {firstName && <>, {firstName}</>}
         </h1>
-        <p className="mt-4 max-w-md text-body text-muted">Votre espace de gestion sportive.</p>
-        <div className="mt-8 flex items-center gap-4">
+        <p className="mt-4 max-w-md text-body text-muted-strong">{t('dashboard.subtitle')}</p>
+        <div className="mt-8 flex flex-wrap items-center gap-4">
           <span className="flex size-20 shrink-0 flex-col items-center justify-center rounded-full bg-navy-900 text-surface">
             <span className="font-heading text-h2 font-bold leading-none">{orgs.length}</span>
             <span className="text-caption">org.</span>
           </span>
-          <p className="text-app text-muted">Organisations auxquelles vous appartenez</p>
+          <p className="text-app text-muted-strong">{t('dashboard.orgCount')}</p>
+          <Link href="/app/new" className={`${primaryLink} sm:ml-auto`}>
+            {t('dashboard.create')}
+          </Link>
         </div>
       </Card>
 
       <Card className="rounded-2xl">
-        <h2 className="text-h3 font-bold text-navy-900">Mes organisations</h2>
+        <h2 className="text-h3 font-bold text-navy-900">{t('dashboard.myOrgs')}</h2>
         {orgs.length === 0 ? (
           <div className="mt-4 rounded-lg border border-dashed border-line-strong p-6 text-center">
             <p className="font-medium text-ink">{t('dashboard.empty')}</p>
-            <p className="mt-1 text-app text-muted">{t('dashboard.emptyHint')}</p>
+            <p className="mt-1 text-app text-muted-strong">{t('dashboard.emptyHint')}</p>
           </div>
         ) : (
           <ul className="mt-4 flex flex-col gap-2">
             {orgs.map((o) => (
-              <li
-                key={o.id}
-                className="flex min-h-11 items-center justify-between rounded-lg border border-line px-4 py-3"
-              >
-                <span className="font-medium">{o.name}</span>
-                <span className="rounded-full bg-navy-100 px-3 py-1 text-caption text-navy-900">{o.type}</span>
+              <li key={o.id}>
+                <Link
+                  href={`/app/${o.id}`}
+                  className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-line px-4 py-3 hover:border-line-strong"
+                >
+                  <span className="font-medium text-ink">{o.name}</span>
+                  <span className="rounded-full bg-navy-100 px-3 py-1 text-caption text-navy-900">
+                    {t(`org.type.${o.type}`)}
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>

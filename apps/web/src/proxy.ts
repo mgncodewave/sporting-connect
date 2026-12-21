@@ -3,8 +3,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { env, isProd } from '@/env';
 import { authCookieOptions } from '@/lib/supabase/cookies';
 
-const PROTECTED_PREFIX = '/app';
-const AUTH_PAGES = ['/login', '/signup', '/verify'];
+const PROTECTED_PREFIXES = ['/app', '/mfa', '/invite/'];
+const AUTH_PAGES = ['/login', '/signup', '/verify', '/forgot-password', '/reset-password'];
 
 function buildCsp(nonce: string, isDev: boolean): string {
   return [
@@ -31,6 +31,7 @@ export async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-nonce', nonce);
   requestHeaders.set('Content-Security-Policy', csp);
+  requestHeaders.set('x-pathname', request.nextUrl.pathname);
 
   let response = NextResponse.next({ request: { headers: requestHeaders } });
 
@@ -53,8 +54,11 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   let redirectTo: string | null = null;
-  if (!isAuthed && pathname.startsWith(PROTECTED_PREFIX)) redirectTo = '/login';
-  if (isAuthed && AUTH_PAGES.includes(pathname)) redirectTo = PROTECTED_PREFIX;
+  if (!isAuthed && PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))) {
+    // Same-site path only; validated again by safeNextPath before any redirect.
+    redirectTo = pathname === '/app' ? '/login' : `/login?next=${encodeURIComponent(pathname)}`;
+  }
+  if (isAuthed && AUTH_PAGES.includes(pathname)) redirectTo = '/app';
 
   if (redirectTo) {
     const redirect = NextResponse.redirect(new URL(redirectTo, request.url));
