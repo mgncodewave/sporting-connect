@@ -15,8 +15,8 @@ insert into auth.users (id, email, raw_user_meta_data, aud, role)
 values ('11111111-1111-1111-1111-111111111111', 'a@test.local', '{"first_name":"Alice"}', 'authenticated', 'authenticated'),
        ('22222222-2222-2222-2222-222222222222', 'b@test.local', '{"first_name":"Bruno"}', 'authenticated', 'authenticated');
 
-insert into public.organizations (id, type, name, country_id, currency_code, locale, status)
-select v.id, 'club', v.name, c.id, c.currency_code, c.default_locale, 'active'
+insert into public.organizations (id, type, name, country_id, currency_code, locale, timezone, status)
+select v.id, 'club', v.name, c.id, c.currency_code, c.default_locale, c.timezone, 'active'
 from (values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'::uuid, 'Club A'),
              ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'::uuid, 'Club B')) v(id, name)
 cross join public.countries c where c.code = 'GA';
