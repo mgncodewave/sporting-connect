@@ -2,6 +2,14 @@
 
 Format : date — version — document/zone — changement (exigences référencées).
 
+## 2026-12-22 — Site vitrine
+
+- Pages publiques avant la connexion (maquette « home », « tarifs », « annuaire ») : Accueil, Fonctionnalités, Tarifs, Annuaire, Contact, au style « cartes flottantes ». Indexables ; l'application reste non indexée (robots.txt).
+- 03 — schéma : `contact_messages` (RLS forcée, aucun accès client direct, purge des messages traités après un an) ; fonctions `list_public_plans`, `submit_contact_message` (serveur uniquement), `admin_contact_messages`, `admin_handle_contact_message` ; disciplines lisibles des visiteurs.
+- Tarifs lus en base : « Tarif à venir » tant qu'un prix n'est pas saisi au back-office. Annuaire public : organisations de visibilité « Publique » uniquement.
+- Back-office : onglet Messages de contact. Limitation des envois par adresse IP (en-tête Cloudflare `cf-connecting-ip`).
+- Reportés : mentions légales (à fournir), envoi d'un e-mail de notification (fournisseur SMTP à choisir).
+
 ## 2026-12-22 — Hébergement
 
 - adr/012 — application web sur Cloudflare Workers (adaptateur OpenNext), build Linux, secrets dans le tableau de bord.

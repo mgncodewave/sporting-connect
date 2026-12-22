@@ -35,7 +35,9 @@ export function field(form: FormData, name: string): string {
 
 export async function clientKey(scope: string): Promise<string> {
   const h = await headers();
-  const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown';
+  // cf-connecting-ip is set by Cloudflare and cannot be forged; the first X-Forwarded-For hop can.
+  const ip =
+    h.get('cf-connecting-ip') || h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown';
   return `${scope}:${ip}`;
 }
 

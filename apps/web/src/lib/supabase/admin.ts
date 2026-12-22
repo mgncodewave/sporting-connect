@@ -4,7 +4,8 @@ import { env } from '@/env';
 
 /**
  * Bypasses RLS: use ONLY to sign the file of a share link that the database has already validated
- * (resolve_document_share), and to count attempts in the shared rate limiter (hit_rate_limit).
+ * (resolve_document_share), to count attempts in the shared rate limiter (hit_rate_limit), and to store
+ * a public contact message after validation and rate limiting (submit_contact_message).
  * Never pass anything else through this client.
  */
 export function createSupabaseAdminClient() {
