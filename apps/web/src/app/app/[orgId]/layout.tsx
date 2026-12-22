@@ -1,4 +1,5 @@
-import { headers } from 'next/headers';
+import { ActiveLink } from '@/components/active-link';
+import { PageTransition } from '@/components/page-transition';
 import Link from 'next/link';
 import { t } from '@sc/shared';
 import { PillNav } from '@sc/ui';
@@ -8,7 +9,6 @@ import { getOrgContext } from '@/lib/org/context';
 export default async function OrgLayout({ children, params }: LayoutProps<'/app/[orgId]'>) {
   const { orgId } = await params;
   const { supabase, org } = await getOrgContext(orgId);
-  const path = (await headers()).get('x-pathname') ?? '';
   const [{ data: orgs }, { count: unread }] = await Promise.all([
     supabase.from('organizations').select('id, name').order('name'),
     supabase.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null),
@@ -16,15 +16,15 @@ export default async function OrgLayout({ children, params }: LayoutProps<'/app/
 
   const base = `/app/${org.id}`;
   const nav = [
-    { href: base, label: t('nav.overview'), current: path === base },
-    { href: `${base}/members`, label: t('nav.members'), current: path.startsWith(`${base}/members`) },
-    { href: `${base}/teams`, label: t('nav.teams'), current: path.startsWith(`${base}/teams`) },
-    { href: `${base}/calendar`, label: t('nav.calendar'), current: path.startsWith(`${base}/calendar`) },
-    { href: `${base}/documents`, label: t('nav.documents'), current: path.startsWith(`${base}/documents`) },
-    { href: `${base}/network`, label: t('nav.network'), current: path.startsWith(`${base}/network`) },
-    { href: `${base}/legal`, label: t('nav.legal'), current: path.startsWith(`${base}/legal`) },
-    { href: `${base}/finance`, label: t('nav.finance'), current: path.startsWith(`${base}/finance`) },
-    { href: `${base}/settings`, label: t('nav.settings'), current: path.startsWith(`${base}/settings`) },
+    { href: base, label: t('nav.overview'), exact: true },
+    { href: `${base}/members`, label: t('nav.members') },
+    { href: `${base}/teams`, label: t('nav.teams') },
+    { href: `${base}/calendar`, label: t('nav.calendar') },
+    { href: `${base}/documents`, label: t('nav.documents') },
+    { href: `${base}/network`, label: t('nav.network') },
+    { href: `${base}/legal`, label: t('nav.legal') },
+    { href: `${base}/finance`, label: t('nav.finance') },
+    { href: `${base}/settings`, label: t('nav.settings') },
   ];
 
   return (
@@ -61,12 +61,19 @@ export default async function OrgLayout({ children, params }: LayoutProps<'/app/
         </details>
         <div className="flex min-w-0 max-w-full items-center gap-3">
           <NavScroller>
-            <PillNav items={nav} label={org.name} />
+            <PillNav
+              items={nav}
+              label={org.name}
+              renderLink={(it, className) => (
+                <ActiveLink href={it.href} exact={it.exact} also={it.also} className={className}>
+                  {it.label}
+                </ActiveLink>
+              )}
+            />
           </NavScroller>
           {/* M10-01: in-app notifications */}
-          <Link
+          <ActiveLink
             href={`${base}/notifications`}
-            aria-current={path.startsWith(`${base}/notifications`) ? 'page' : undefined}
             className="relative inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full border border-glass-line bg-glass px-4 text-app font-semibold text-navy-900 shadow-float backdrop-blur-md"
           >
             <svg aria-hidden viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2">
@@ -79,10 +86,10 @@ export default async function OrgLayout({ children, params }: LayoutProps<'/app/
                 <span className="sr-only"> {t('notifications.unread')}</span>
               </span>
             ) : null}
-          </Link>
+          </ActiveLink>
         </div>
       </div>
-      {children}
+      <PageTransition>{children}</PageTransition>
     </div>
   );
 }

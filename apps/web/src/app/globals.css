@@ -1,3 +1,33 @@
 @import 'tailwindcss';
 @import '@sc/ui/tokens.css';
 @source "../../../../packages/ui/src";
+
+/* Page transitions (View Transitions API via React <ViewTransition>, ADR 004). */
+::view-transition {
+  pointer-events: none; /* clicks during the animation reach the live page */
+}
+::view-transition-old(.sc-page-out) {
+  animation: var(--duration-fast) ease-in both sc-page-out;
+}
+::view-transition-new(.sc-page-in) {
+  animation: var(--duration-base) var(--ease-out-soft) 90ms both sc-page-in;
+}
+@keyframes sc-page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.99);
+  }
+}
+@keyframes sc-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.99);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
