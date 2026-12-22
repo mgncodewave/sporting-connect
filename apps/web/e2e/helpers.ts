@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 
 export const MAILPIT = process.env.MAILPIT_URL ?? 'http://127.0.0.1:54324';
@@ -52,9 +53,14 @@ export function totp(secret: string, now = Date.now()): string {
 }
 
 /** Signs up an administrator, creates a club through the wizard and completes the mandatory 2FA. Returns the org URL. */
-export async function createClubAsAdmin(page: Page, request: APIRequestContext, project: string): Promise<string> {
+export async function createClubAsAdmin(
+  page: Page,
+  request: APIRequestContext,
+  project: string,
+  email = uniqueEmail('admin', project),
+): Promise<string> {
   await page.goto('/signup');
-  await signUp(page, request, 'Awa', uniqueEmail('admin', project));
+  await signUp(page, request, 'Awa', email);
   await page.getByRole('link', { name: 'Créer une organisation' }).click();
   await page.getByLabel('Club').check();
   await page.getByRole('button', { name: 'Continuer' }).click();
@@ -68,4 +74,27 @@ export async function createClubAsAdmin(page: Page, request: APIRequestContext, 
   await page.getByRole('button', { name: 'Activer la double authentification' }).click();
   await page.waitForURL(/\/settings\?welcome=1$/);
   return new URL(page.url()).pathname.replace(/\/settings$/, '');
+}
+
+/**
+ * Grants the platform-admin role to a test account. Local/CI stack only: psql on E2E_DB_URL (CI),
+ * else the local Supabase database container. Never point E2E_DB_URL at a shared or production database.
+ */
+export function grantPlatformAdmin(email: string): void {
+  if (!/^[\w.+-]+@test\.local$/.test(email)) throw new Error('only @test.local accounts can be granted');
+  const sql = `insert into private.platform_admins (user_id) select id from auth.users where email = '${email}' on conflict do nothing`;
+  const dbUrl = process.env.E2E_DB_URL;
+  if (dbUrl) execFileSync('psql', [dbUrl, '-v', 'ON_ERROR_STOP=1', '-qc', sql]);
+  else
+    execFileSync('docker', [
+      'exec',
+      'supabase_db_sporting-connect',
+      'psql',
+      '-U',
+      'postgres',
+      '-v',
+      'ON_ERROR_STOP=1',
+      '-qc',
+      sql,
+    ]);
 }
