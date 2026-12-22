@@ -52,8 +52,9 @@ export async function signUpAction(_prev: FormState, form: FormData): Promise<Fo
   };
   const parsed = signUpSchema.safeParse(raw);
   if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error.issues), email: raw.email };
-  // Per-IP limit kept loose: mobile carriers put many users behind one IP (CGNAT).
-  if (isRateLimited(await clientKey('signup'), 20)) return { error: 'error.rateLimited' };
+  // Per-IP limit kept loose: mobile carriers put many users behind one IP (CGNAT), and a club
+  // registers its members from one office. Per address, Supabase Auth also caps confirmation emails.
+  if (isRateLimited(await clientKey('signup'), 60)) return { error: 'error.rateLimited' };
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signUp({

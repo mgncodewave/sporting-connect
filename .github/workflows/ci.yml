@@ -67,6 +67,8 @@ jobs:
           echo "::add-mask::$SECRET_KEY"
           # Ephemeral local stack keys only (share links need the server-only secret key).
           printf 'SUPABASE_URL=%s\nSUPABASE_PUBLISHABLE_KEY=%s\nSUPABASE_SECRET_KEY=%s\n' "$API_URL" "$PUBLISHABLE_KEY" "$SECRET_KEY" > apps/web/.env.local
+      - name: Demo legal content (local stack only)
+        run: psql "$(pnpm exec supabase status -o env | grep -E '^DB_URL=' | cut -d= -f2- | tr -d '"')" -v ON_ERROR_STOP=1 -q -f supabase/fixtures/legal_demo.sql
       - run: pnpm --filter @sc/shared build
       - run: pnpm --filter @sc/web exec playwright install --with-deps chromium
       - name: E2E (Playwright)

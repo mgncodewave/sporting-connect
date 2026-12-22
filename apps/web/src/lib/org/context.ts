@@ -17,6 +17,7 @@ export interface OrgRow {
   locale: string;
   timezone: string;
   currency_code: string;
+  country_id: string;
   countries: { code: string; name: string } | null;
 }
 
@@ -35,7 +36,7 @@ export const getOrgContext = cache(async (orgId: string) => {
     supabase
       .from('organizations')
       .select(
-        'id, name, short_name, type, registration_number, founded_on, email, phone, primary_color, locale, timezone, currency_code, countries(code, name)',
+        'id, name, short_name, type, registration_number, founded_on, email, phone, primary_color, locale, timezone, currency_code, country_id, countries(code, name)',
       )
       .eq('id', orgId)
       .maybeSingle<OrgRow>(),
