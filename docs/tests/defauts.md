@@ -8,5 +8,6 @@
 | D-04 | Faible | Back-office | Pour un non-administrateur, `/app/admin` affiche un écran d'erreur (code 200) au lieu de la page 404 : la page et le gabarit sont rendus en parallèle et la page échoue sur le refus de la base. Aucune donnée affichée. | À faire : vérifier le rôle dans la page avant les requêtes. | Ouvert |
 | D-05 | Faible | Hébergement | Bonnes pratiques Lighthouse 96 : le logo décoratif de l'accueil est servi en 240 px pour un affichage de 480 px. | À faire : fournir une variante 2x du logo. | Ouvert |
 | D-06 | Info | Tests locaux | En local (serveur de dev, base réutilisée), 4 parcours échouent par délais dépassés ou données d'anciennes exécutions (recherche annuaire, hors ligne en mode dev). La CI (base neuve, build de production) fait foi. | Lancer la suite locale sur une base réinitialisée et un build de production. | Ouvert (outillage) |
+| D-07 | Faible | Dépendances | Alerte Dependabot (modérée) sur `terser` 5.46.0, corrigée en 5.51.3 : fuite du `sourcesContent` des sourcemaps d'entrée. Paquet tiré seulement par l'outillage de test (`vitest`/`vite`, dépendances de développement), absent du bundle servi. | À faire : mettre à jour `terser` (override pnpm) dans une PR dédiée. | Ouvert |
 
 Aucun défaut critique ni majeur.
