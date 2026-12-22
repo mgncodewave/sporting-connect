@@ -48,7 +48,7 @@ export async function createOrganizationAction(_prev: FormState, form: FormData)
   });
   if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error.issues) };
   const { supabase, userId } = await requireUser();
-  if (isRateLimited(`org-create:${userId}`, 5)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`org-create:${userId}`, 5)) return { error: 'error.rateLimited' };
 
   const d = parsed.data;
   const { data: orgId, error } = await supabase.rpc('create_organization', {
@@ -119,7 +119,7 @@ export async function createInvitationAction(_prev: FormState, form: FormData): 
   });
   if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error.issues), email: field(form, 'email') };
   const { supabase, userId } = await requireUser();
-  if (isRateLimited(`invite:${userId}`, 30)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`invite:${userId}`, 30)) return { error: 'error.rateLimited' };
 
   const { data: token, error } = await supabase.rpc('create_invitation', {
     p_organization_id: parsed.data.organizationId,
@@ -149,7 +149,7 @@ export async function acceptInvitationAction(_prev: FormState, form: FormData): 
   const token = inviteTokenSchema.safeParse(field(form, 'token'));
   if (!token.success) return { error: 'error.invitationInvalid' };
   const { supabase, userId } = await requireUser();
-  if (isRateLimited(`accept:${userId}`)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`accept:${userId}`)) return { error: 'error.rateLimited' };
   const { data: orgId, error } = await supabase.rpc('accept_invitation', { p_token: token.data });
   if (error || typeof orgId !== 'string') return { error: dbErrorKey(error ?? {}, 'accept_invitation') };
   redirect(`/app/${orgId}`);

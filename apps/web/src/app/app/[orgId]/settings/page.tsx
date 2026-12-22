@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { PERMISSIONS, t, type Permission } from '@sc/shared';
 import { Alert, Card } from '@sc/ui';
 import { ActionForm } from '@/components/action-form';
@@ -72,6 +73,14 @@ export default async function OrgSettingsPage({ params, searchParams }: PageProp
     <div className="flex flex-col gap-6">
       <h1 className="text-h1 font-bold text-navy-900">{t('settings.title')}</h1>
       {welcome && <Alert tone="success">{t('settings.welcome')}</Alert>}
+      {can('organization.write') && (
+        <Link
+          href={`/app/${org.id}/settings/subscription`}
+          className="flex min-h-11 items-center justify-between rounded-2xl border border-line bg-surface px-5 py-4 text-app font-semibold text-navy-900 hover:border-line-strong"
+        >
+          {t('plan.title')} <span aria-hidden>→</span>
+        </Link>
+      )}
 
       {can('members.write') && (
         <Card className="rounded-2xl">

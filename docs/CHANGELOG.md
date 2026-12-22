@@ -2,6 +2,13 @@
 
 Format : date — version — document/zone — changement (exigences référencées).
 
+## 2026-12-22 — S9
+
+- 03 — schéma : `plans`, `plan_features`, `subscriptions`, `platform_invoices` (+ `plan_id`, `billing_cycle`), `platform_payments`, `privacy_requests` (+ `handled_by`, `resolution_note`) ; schéma privé : `platform_admins`, `rate_limits`. M12, back-office.
+- adr/011 — formules en données (prix et limites à fixer), facturation serveur et webhook signé idempotent, back-office 2FA, effacement, limitation partagée, mode hors ligne.
+- Écrans : Paramètres › Abonnement, Administration de la plateforme (formules, effacements, modération, assistance juridique), Espace expert, bannière hors ligne.
+- Reportés : branchement de l'agrégateur Mobile Money (choix en attente), prix et limites des formules (à fournir), file de synchronisation hors ligne.
+
 ## 2026-12-22 — S8
 
 - 03 — schéma : `data_consents` (finalité, version, source `self`/`written`, retrait historisé), `analytics_snapshots` (≥ 5, consentants seulement, calcul nocturne), `privacy_requests` (effacement), `budgets` et `budget_lines` (brouillon puis adopté). Fonctions `org_stats`, `set_consent`, `my_data_export`, `request_erasure`, `finance_summary`, `approve_budget`. M11-01, M11-02, M11-04, M11-05, M06-06, M06-08.

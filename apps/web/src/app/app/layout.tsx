@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { t } from '@sc/shared';
 import { Button } from '@sc/ui';
 import { Logo } from '@/components/logo';
+import { OfflineBanner } from '@/components/offline';
 import { signOutAction } from '@/lib/auth/actions';
 import { getMfaState } from '@/lib/auth/mfa';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -72,6 +73,7 @@ export default async function AppLayout({ children }: LayoutProps<'/app'>) {
           </form>
         </div>
       </header>
+      <OfflineBanner />
       <main className="flex-1">{children}</main>
     </div>
   );

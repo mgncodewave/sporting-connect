@@ -65,7 +65,7 @@ export async function requestConnectionAction(_prev: FormState, form: FormData):
   if (!c || !uuidSchema.safeParse(targetId).success) return { error: 'error.forbidden' };
   const parsed = connectionRequestSchema.safeParse({ message: field(form, 'message') });
   if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error.issues) };
-  if (isRateLimited(`conn:${c.userId}`, 20)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`conn:${c.userId}`, 20)) return { error: 'error.rateLimited' };
   const { error } = await c.supabase.rpc('request_connection', {
     p_from: c.orgId,
     p_to: targetId,
@@ -103,7 +103,7 @@ export async function sendMessageAction(_prev: FormState, form: FormData): Promi
   if (!c || !uuidSchema.safeParse(connectionId).success) return { error: 'error.forbidden' };
   const parsed = orgMessageSchema.safeParse({ body: field(form, 'body') });
   if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error.issues) };
-  if (isRateLimited(`msg:${c.userId}`, 60)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`msg:${c.userId}`, 60)) return { error: 'error.rateLimited' };
   const { error } = await c.supabase.from('org_messages').insert({
     connection_id: connectionId,
     sender_org_id: c.orgId,
@@ -137,7 +137,7 @@ export async function createPostAction(_prev: FormState, form: FormData): Promis
       ),
     };
   }
-  if (isRateLimited(`post:${c.userId}`, 10)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`post:${c.userId}`, 10)) return { error: 'error.rateLimited' };
   const disciplineId = field(form, 'disciplineId');
   const { error } = await c.supabase.from('network_posts').insert({
     organization_id: c.orgId,
@@ -173,7 +173,7 @@ export async function reportPostAction(_prev: FormState, form: FormData): Promis
   if (!c || !uuidSchema.safeParse(postId).success) return { error: 'error.forbidden' };
   const parsed = reportSchema.safeParse({ reason: field(form, 'reason') });
   if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error.issues) };
-  if (isRateLimited(`report:${c.userId}`, 10)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`report:${c.userId}`, 10)) return { error: 'error.rateLimited' };
   const { error } = await c.supabase.rpc('report_network_post', { p_post: postId, p_reason: parsed.data.reason });
   if (error) return { error: dbErrorKey(error, 'report_post') };
   revalidatePath(`${base(c.orgId)}/posts`);

@@ -79,7 +79,7 @@ export async function createMemberAction(_prev: FormState, form: FormData): Prom
   const parsed = readMemberForm(form);
   if (!parsed.success) return { fieldErrors: memberFieldErrors(parsed.error.issues) };
   const { supabase, userId } = await requireUser();
-  if (isRateLimited(`member-create:${userId}`, 120)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`member-create:${userId}`, 120)) return { error: 'error.rateLimited' };
 
   const { data: memberId, error } = await supabase.rpc('create_member', {
     p_organization_id: orgId,
@@ -169,7 +169,7 @@ export async function importMembersAction(_prev: ImportState, form: FormData): P
   if (!uuidSchema.safeParse(orgId).success) return { error: 'error.generic' };
   if (!(file instanceof File)) return { error: 'import.badFile' };
   const { supabase, userId } = await requireUser();
-  if (isRateLimited(`member-import:${userId}`, 30)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`member-import:${userId}`, 30)) return { error: 'error.rateLimited' };
 
   const read = await readTable(file);
   if ('error' in read) return { error: read.error };
