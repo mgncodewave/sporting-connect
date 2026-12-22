@@ -2,6 +2,13 @@
 
 Format : date — version — document/zone — changement (exigences référencées).
 
+## 2026-12-22 — S8
+
+- 03 — schéma : `data_consents` (finalité, version, source `self`/`written`, retrait historisé), `analytics_snapshots` (≥ 5, consentants seulement, calcul nocturne), `privacy_requests` (effacement), `budgets` et `budget_lines` (brouillon puis adopté). Fonctions `org_stats`, `set_consent`, `my_data_export`, `request_erasure`, `finance_summary`, `approve_budget`. M11-01, M11-02, M11-04, M11-05, M06-06, M06-08.
+- adr/010 — consentements par finalité, seuil de 5, droits des personnes, budget et rapport annuel.
+- Écrans : Statistiques, Qualité des données, consentements sur la fiche membre, Mon compte › Mes données, Finances › Budget et Rapport financier (impression PDF, Excel).
+- Reportés : traitement des demandes d'effacement (back-office S9), tableaux de bord institutionnels (V2), suppression secondaire des agrégats exportés.
+
 ## 2026-12-22 — S7
 
 - 03 — schéma : `legal_resources`, `legal_templates`, `compliance_requirements` (pack pays, statut de publication), `organization_compliance` (échéance, preuve, renouvellement annuel), `professionals`, `legal_requests`, `legal_request_messages`. M09-01 à M09-04, M09-06, M09-07.

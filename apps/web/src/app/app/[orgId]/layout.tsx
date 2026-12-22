@@ -24,6 +24,7 @@ export default async function OrgLayout({ children, params }: LayoutProps<'/app/
     { href: `${base}/network`, label: t('nav.network') },
     { href: `${base}/legal`, label: t('nav.legal') },
     { href: `${base}/finance`, label: t('nav.finance') },
+    { href: `${base}/stats`, label: t('nav.stats') },
     { href: `${base}/settings`, label: t('nav.settings') },
   ];
 

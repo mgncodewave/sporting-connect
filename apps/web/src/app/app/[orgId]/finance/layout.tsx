@@ -12,6 +12,8 @@ export default async function FinanceLayout({ children, params }: LayoutProps<'/
     { href: base, label: t('finance.title'), exact: true },
     { href: `${base}/journal`, label: t('finance.journal') },
     { href: `${base}/fees`, label: t('finance.fees') },
+    { href: `${base}/budget`, label: t('budget.title') },
+    { href: `${base}/report`, label: t('report.title') },
   ];
   return (
     <div className="flex flex-col gap-6">

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { t, uuidSchema } from '@sc/shared';
 import { Alert, Card } from '@sc/ui';
 import { ActionForm } from '@/components/action-form';
+import { ConsentList } from '@/components/consent-list';
 import { MemberForm, type MemberValues } from '@/components/member-form';
 import { deleteMemberAction } from '@/lib/members/actions';
 import { getOrgContext } from '@/lib/org/context';
@@ -48,6 +49,12 @@ export default async function MemberPage({ params, searchParams }: PageProps<'/a
     .maybeSingle<MemberRow>();
   if (error) throw new Error('member.load_failed');
   if (!m) notFound();
+  const { data: consents, error: consentError } = await supabase
+    .from('data_consents')
+    .select('purpose, granted_at')
+    .eq('member_id', m.id)
+    .is('revoked_at', null);
+  if (consentError) throw new Error('member.consents_failed');
   const editable = can('members.write');
 
   return (
@@ -102,6 +109,18 @@ export default async function MemberPage({ params, searchParams }: PageProps<'/a
             ))}
             {m.licenses.length === 0 && <li className="text-app text-muted-strong">{t('member.noLicense')}</li>}
           </ul>
+        </Card>
+        <Card className="rounded-2xl">
+          <h2 className="text-h3 font-bold text-navy-900">{t('consent.title')}</h2>
+          {editable && <p className="mt-1 text-caption text-muted-strong">{t('consent.writtenHint')}</p>}
+          <div className="mt-4">
+            <ConsentList
+              memberId={m.id}
+              organizationId={org.id}
+              active={Object.fromEntries(consents.map((c) => [c.purpose, c.granted_at]))}
+              editable={editable}
+            />
+          </div>
         </Card>
         {editable && (
           <ActionForm

@@ -21,6 +21,10 @@ export default function AccountPage() {
           {t('mfa.title')} <span aria-hidden>→</span>
         </Link>
       </div>
+      <h2 className="mt-8 mb-3 text-h3 font-bold text-navy-900">{t('privacy.section')}</h2>
+      <Link href="/app/account/data" className={link}>
+        {t('privacy.title')} <span aria-hidden>→</span>
+      </Link>
     </Card>
   );
 }
