@@ -29,7 +29,11 @@ export default async function NotificationsPage({ params }: PageProps<'/app/[org
           .replace('{date}', dmy(p.expires_on ?? ''))
       : type.startsWith('network.connection_')
         ? t(`notification.${type}` as 'notification.network.connection_requested').replace('{org}', p.org_name ?? '')
-        : type;
+        : type === 'compliance.due'
+          ? `${t('notification.compliance.due').replace('{title}', p.title ?? '')} (${dmy(p.due_on ?? '')})`
+          : type === 'legal.message'
+            ? t('notification.legal.message').replace('{title}', p.subject ?? '')
+            : type;
 
   return (
     <Card className="sc-stagger rounded-2xl p-8">
@@ -66,6 +70,14 @@ export default async function NotificationsPage({ params }: PageProps<'/app/[org
                     className="inline-flex min-h-11 items-center text-link underline"
                   >
                     {t('network.title')}
+                  </Link>
+                )}
+                {(p.item_id || p.request_id) && (
+                  <Link
+                    href={`/app/${org.id}/legal/${p.request_id ? `requests/${p.request_id}` : 'compliance'}`}
+                    className="inline-flex min-h-11 items-center text-link underline"
+                  >
+                    {t('legal.title')}
                   </Link>
                 )}
                 {p.document_id && (

@@ -21,13 +21,14 @@ export default async function OrgLayout({ children, params }: LayoutProps<'/app/
     { href: `${base}/calendar`, label: t('nav.calendar'), current: path.startsWith(`${base}/calendar`) },
     { href: `${base}/documents`, label: t('nav.documents'), current: path.startsWith(`${base}/documents`) },
     { href: `${base}/network`, label: t('nav.network'), current: path.startsWith(`${base}/network`) },
+    { href: `${base}/legal`, label: t('nav.legal'), current: path.startsWith(`${base}/legal`) },
     { href: `${base}/finance`, label: t('nav.finance'), current: path.startsWith(`${base}/finance`) },
     { href: `${base}/settings`, label: t('nav.settings'), current: path.startsWith(`${base}/settings`) },
   ];
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
         {/* M01-06: switch between organizations */}
         <details className="relative">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full border border-glass-line bg-glass px-5 font-heading text-body font-bold text-navy-900 shadow-float backdrop-blur-md transition-transform active:scale-95">

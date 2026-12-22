@@ -4,6 +4,7 @@ export * from './documents.js';
 export * from './network.js';
 export * from './finances.js';
 export * from './i18n.js';
+export * from './legal.js';
 export * from './members.js';
 export * from './organization.js';
 export * from './permissions.js';

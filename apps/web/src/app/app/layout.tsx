@@ -18,7 +18,7 @@ export default async function AppLayout({ children }: LayoutProps<'/app'>) {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-6 px-4 py-6 lg:px-8">
-      <header className="sticky top-3 z-20 flex items-center justify-between gap-2 rounded-full border border-glass-line bg-glass px-4 py-1.5 shadow-float backdrop-blur-md">
+      <header className="print:hidden sticky top-3 z-20 flex items-center justify-between gap-2 rounded-full border border-glass-line bg-glass px-4 py-1.5 shadow-float backdrop-blur-md">
         <Logo href="/app" />
         <div className="flex items-center gap-1 sm:gap-2">
           <Link

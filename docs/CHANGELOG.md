@@ -2,6 +2,13 @@
 
 Format : date — version — document/zone — changement (exigences référencées).
 
+## 2026-12-22 — S7
+
+- 03 — schéma : `legal_resources`, `legal_templates`, `compliance_requirements` (pack pays, statut de publication), `organization_compliance` (échéance, preuve, renouvellement annuel), `professionals`, `legal_requests`, `legal_request_messages`. M09-01 à M09-04, M09-06, M09-07.
+- adr/009 — pack pays en données, aucun contenu juridique réel avant validation par un juriste, modèles remplis dans le navigateur.
+- Contenu de démonstration local/CI : `supabase/fixtures/legal_demo.sql`.
+- Reportés : attribution des demandes et espace expert (S9), M09-05 et M09-08 (V2).
+
 ## 2026-12-22 — S6
 
 - 03 — schéma : `organization_profiles` (présentation, ville, affichage des coordonnées), `org_connections` (paire unique, `pending/accepted/declined`), `org_messages` (ajout seul), `network_posts` (≤ 90 jours), `network_post_reports`. M08-01 à M08-04.
