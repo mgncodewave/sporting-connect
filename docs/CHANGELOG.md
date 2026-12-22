@@ -7,7 +7,8 @@ Format : date — version — document/zone — changement (exigences référenc
 - 03 — schéma : `document_folders`, `documents` (+ `tags text[]`, `confidentiality`, `member_id`), `document_versions` (+ `checksum`, `scan_status`), `document_shares` (rôle ou empreinte de jeton), `notifications` (+ `dedupe_key`) ; bucket privé `documents`. M07-01 à M07-07, M10-01 (in-app).
 - adr/007 — stockage privé, versions en ajout seul, partage par lien à jeton haché, alertes d'expiration.
 - Correctif S4 : l'échéance par défaut des cotisations suit le fuseau de l'organisation.
-- Reportés : antivirus (statut prêt), e-mail/SMS des notifications, archivage des reçus, pièces jointes de la fiche membre (M03-08).
+- Fichiers bloqués jusqu'à validation par un gestionnaire (`document_versions.scan_status`, `reviewed_by`, `reviewed_at`).
+- Reportés : antivirus automatique, e-mail/SMS des notifications, archivage des reçus, pièces jointes de la fiche membre (M03-08).
 
 ## 2026-12-21 — S4
 

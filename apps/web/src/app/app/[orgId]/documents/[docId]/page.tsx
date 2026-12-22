@@ -11,6 +11,7 @@ import { SimpleForm } from '@/components/simple-form';
 import {
   addVersionAction,
   deleteDocumentAction,
+  reviewVersionAction,
   revokeShareAction,
   shareWithRoleAction,
 } from '@/lib/documents/actions';
@@ -57,7 +58,8 @@ export default async function DocumentPage({ params }: PageProps<'/app/[orgId]/d
   if (error) throw new Error('document.load_failed');
   if (!doc) notFound();
 
-  const canWrite = can('documents.write') && doc.doc_type !== 'receipt';
+  const canReview = can('documents.write');
+  const canWrite = canReview && doc.doc_type !== 'receipt';
   const [shares, roles] = canWrite
     ? await Promise.all([
         supabase
@@ -112,21 +114,43 @@ export default async function DocumentPage({ params }: PageProps<'/app/[orgId]/d
                 <span className="block text-caption text-muted-strong">
                   {dmy(v.created_at)} · {size(v.size_bytes)} ·{' '}
                   <abbr title={`${t('document.checksum')} : ${v.checksum}`}>{v.checksum.slice(0, 12)}…</abbr>
-                  {v.scan_status === 'unscanned' && ` · ${t('documents.unscanned')}`}
                 </span>
               </span>
-              {v.scan_status === 'infected' ? (
-                <span className="rounded-full bg-error-100 px-3 py-1 text-caption font-semibold text-error-strong">
-                  {t('documents.infected')}
-                </span>
-              ) : (
-                <a
-                  href={download(v.id)}
-                  className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-5 font-semibold text-navy-900"
-                >
-                  {t('document.download')}
-                </a>
-              )}
+              <span className="flex flex-wrap items-center gap-2">
+                {v.scan_status === 'infected' && (
+                  <span className="rounded-full bg-error-100 px-3 py-1 text-caption font-semibold text-error-strong">
+                    {t('documents.infected')}
+                  </span>
+                )}
+                {v.scan_status === 'pending' && (
+                  <span className="rounded-full bg-orange-100 px-3 py-1 text-caption font-semibold text-orange-strong">
+                    {t('documents.pending')}
+                  </span>
+                )}
+                {(v.scan_status === 'clean' || (v.scan_status === 'pending' && canReview)) && (
+                  <a
+                    href={download(v.id)}
+                    className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-5 font-semibold text-navy-900"
+                  >
+                    {v.scan_status === 'pending' ? t('document.check') : t('document.download')}
+                  </a>
+                )}
+                {v.scan_status === 'pending' && canReview && (
+                  <>
+                    <ActionForm
+                      action={reviewVersionAction}
+                      fields={{ ...fields, versionId: v.id, decision: 'approve' }}
+                      label={t('document.approve')}
+                      variant="dark"
+                    />
+                    <ActionForm
+                      action={reviewVersionAction}
+                      fields={{ ...fields, versionId: v.id, decision: 'block' }}
+                      label={t('document.block')}
+                    />
+                  </>
+                )}
+              </span>
             </li>
           ))}
         </ul>

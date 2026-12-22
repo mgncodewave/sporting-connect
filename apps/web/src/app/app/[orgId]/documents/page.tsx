@@ -133,7 +133,8 @@ export default async function DocumentsPage({ params, searchParams }: PageProps<
       {canWrite && (
         <div className="flex flex-col gap-6">
           <Card className="rounded-2xl">
-            <h2 className="mb-4 text-h3 font-bold text-navy-900">{t('documents.upload')}</h2>
+            <h2 className="mb-2 text-h3 font-bold text-navy-900">{t('documents.upload')}</h2>
+            <p className="mb-4 text-caption text-muted-strong">{t('documents.pendingHint')}</p>
             <SimpleForm
               action={uploadDocumentAction}
               fields={{ organizationId: org.id }}

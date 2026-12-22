@@ -10,7 +10,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<'/app/[orgId]/docu
   if (!uuidSchema.safeParse(docId).success || !uuidSchema.safeParse(versionId).success) {
     return new NextResponse(null, { status: 404 });
   }
-  const { supabase, org } = await getOrgContext(orgId);
+  const { supabase, org, can } = await getOrgContext(orgId);
   const { data: v } = await supabase
     .from('document_versions')
     .select('storage_path, original_name, scan_status')
@@ -18,7 +18,10 @@ export async function GET(req: NextRequest, ctx: RouteContext<'/app/[orgId]/docu
     .eq('document_id', docId)
     .eq('organization_id', org.id)
     .maybeSingle();
-  if (!v || v.scan_status === 'infected') return new NextResponse(null, { status: 404 });
+  // Not yet approved: managers only, to check it (storage RLS enforces the same rule).
+  if (!v || (v.scan_status !== 'clean' && !(v.scan_status === 'pending' && can('documents.write')))) {
+    return new NextResponse(null, { status: 404 });
+  }
   const { data, error } = await supabase.storage
     .from('documents')
     .createSignedUrl(v.storage_path, 300, { download: v.original_name });

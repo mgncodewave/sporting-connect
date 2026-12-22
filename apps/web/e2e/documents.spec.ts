@@ -53,15 +53,25 @@ test('upload, version, share securely and get an expiry alert', async ({ page, b
   await page.getByRole('button', { name: 'Déposer une nouvelle version' }).click();
   await expect(page.getByText('Nouvelle version déposée.')).toBeVisible();
   await expect(page.getByText('Version 2 · attestation-v2.pdf')).toBeVisible();
-  const href = await page.getByRole('link', { name: 'Télécharger' }).first().getAttribute('href');
-  const download = await page.request.get(href!);
-  expect(download.status()).toBe(200);
-  expect((await download.text()).startsWith('%PDF')).toBe(true);
+  // Not yet approved: blocked for everyone but managers, who can open it to check it.
+  await expect(page.getByText('En attente de validation')).toHaveCount(2);
+  const href = await page.getByRole('link', { name: 'Vérifier le fichier' }).first().getAttribute('href');
+  const check = await page.request.get(href!);
+  expect(check.status()).toBe(200);
+  expect((await check.text()).startsWith('%PDF')).toBe(true);
 
-  // M07-05: temporary link, opened without an account, then revoked.
+  // M07-05: temporary link, opened without an account: nothing until the file is approved.
   await page.getByRole('button', { name: 'Créer un lien' }).click();
   const link = (await page.getByTestId('share-link').textContent())!.trim();
   const anonymous = await browser.newContext();
+  const blocked = await anonymous.newPage();
+  await blocked.goto(link);
+  await expect(blocked.getByText('Ce lien est invalide, expiré ou révoqué.')).toBeVisible();
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Valider' }).first().click(); // version 2 is listed first
+  await expect(page.getByText('En attente de validation')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Télécharger' })).toHaveCount(1);
   const shared = await anonymous.request.get(link);
   expect(shared.status()).toBe(200);
   expect(await shared.text()).toContain('% v2');

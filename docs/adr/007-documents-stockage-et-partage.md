@@ -18,6 +18,6 @@ Les clubs archivent des pièces sensibles (statuts, PV, certificats médicaux, p
 
 ## Conséquences
 
-- Antivirus : colonne `scan_status` prête (`unscanned` par défaut, affiché « Non analysé ») ; une version `infected` n'est ni téléchargeable ni partageable. Le branchement d'un scanner reste à décider.
+- **Validation avant accès (décision de Richard, 22/12/2026)** : toute version déposée est `pending` et reste bloquée (téléchargement, partage, lien) jusqu'à ce qu'un gestionnaire (`documents.write`) l'ouvre pour la vérifier puis la valide ou la bloque (`review_document_version`, journalisé). Un lien temporaire sert la dernière version validée. Un antivirus pourra plus tard faire cette validation automatiquement.
 - E-mail et SMS des notifications : après le choix du fournisseur (pas de domaine pour l'instant).
 - Reçus de paiement : toujours générés à la demande (ADR 006) ; `transactions.receipt_document_id` est relié aux documents pour un archivage ultérieur.

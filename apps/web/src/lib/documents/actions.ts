@@ -218,3 +218,23 @@ export async function markNotificationsReadAction(_prev: FormState, form: FormDa
   revalidatePath(`/app/${c.orgId}`, 'layout');
   return {};
 }
+
+/** Fiche sécurité §9: a manager approves (or blocks) a version; until then it stays blocked. */
+export async function reviewVersionAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const c = await context(form);
+  const versionId = field(form, 'versionId');
+  const documentId = field(form, 'documentId');
+  const decision = field(form, 'decision');
+  if (!c || !uuidSchema.safeParse(versionId).success || !uuidSchema.safeParse(documentId).success) {
+    return { error: 'error.forbidden' };
+  }
+  if (decision !== 'approve' && decision !== 'block') return { error: 'error.forbidden' };
+  const { error } = await c.supabase.rpc('review_document_version', {
+    p_version_id: versionId,
+    p_clean: decision === 'approve',
+  });
+  if (error)
+    return { error: error.code === '23514' ? 'document.alreadyReviewed' : dbErrorKey(error, 'review_version') };
+  revalidatePath(`/app/${c.orgId}/documents/${documentId}`);
+  return { success: decision === 'approve' ? 'document.approved' : 'document.blocked' };
+}

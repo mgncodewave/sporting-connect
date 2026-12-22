@@ -1,7 +1,7 @@
 -- S5 : documents, versions, confidentialité, partage, alertes d'expiration. Réf. : M07-01 à M07-07, M10-01.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(26);
 
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data, aud, role) values
   ('a0000000-0000-0000-0000-00000000000a', 'alice@test.local', now(), '{"first_name":"Alice"}', 'authenticated', 'authenticated'),
@@ -83,6 +83,24 @@ select throws_ok($$ insert into public.document_shares (organization_id, documen
 insert into public.document_shares (organization_id, document_id, role_id, created_by)
 values (pg_temp.id('org'), pg_temp.id('contrat'), (select id from public.roles where code = 'coach' and organization_id is null), 'd0000000-0000-0000-0000-00000000000d');
 
+-- ===== Validation : un fichier non validé reste bloqué =====
+reset role;
+insert into storage.objects (bucket_id, name)
+select 'documents', storage_path from public.document_versions where document_id = pg_temp.id('contrat');
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select is((select count(*)::int from public.resolve_document_share(repeat('1', 64))), 0, 'a link to a file not yet approved opens nothing');
+set local role authenticated;
+select pg_temp.as_user('c0000000-0000-0000-0000-00000000000c', 'aal1');
+select is((select count(*)::int from storage.objects where bucket_id = 'documents'), 0, 'a file not yet approved is blocked for readers');
+select throws_ok($$ select public.review_document_version((select id from public.document_versions where document_id = (select v::uuid from ctx where k = 'contrat')), true) $$,
+  '42501', null, 'a coach cannot approve a file');
+select pg_temp.as_user('d0000000-0000-0000-0000-00000000000d', 'aal1');
+select is((select count(*)::int from storage.objects where bucket_id = 'documents'), 1, 'a manager can open a pending file to check it');
+select public.review_document_version((select id from public.document_versions where document_id = pg_temp.id('contrat')), true);
+select throws_ok($$ select public.review_document_version((select id from public.document_versions where document_id = (select v::uuid from ctx where k = 'contrat')), false) $$,
+  '23514', null, 'a version is reviewed once');
+
 -- ===== M07-03 Confidentialité =====
 select pg_temp.as_user('e0000000-0000-0000-0000-00000000000e', 'aal1');
 select is((select string_agg(title, ',' order by title) from public.documents), 'Certificat médical,Statuts',
@@ -91,6 +109,7 @@ select is((select count(*)::int from public.notifications), 0, 'notifications ar
 select pg_temp.as_user('c0000000-0000-0000-0000-00000000000c', 'aal1');
 select is((select string_agg(title, ',' order by title) from public.documents), 'Assurance 2026,Contrat sponsor,PV AG,Statuts',
   'a coach sees staff documents and those shared with his role');
+select is((select count(*)::int from storage.objects where bucket_id = 'documents'), 1, 'an approved file is open to its readers');
 select is((select count(*)::int from public.document_versions where document_id = (select v::uuid from ctx where k = 'certif')), 0,
   'files of a hidden document are hidden too');
 select throws_ok($$ insert into public.documents (organization_id, title, uploaded_by) values ((select v::uuid from ctx where k = 'org'), 'X', 'c0000000-0000-0000-0000-00000000000c') $$,
@@ -109,7 +128,7 @@ update public.document_shares set revoked_at = now() where token_hash is not nul
 set local role anon;
 select is((select count(*)::int from public.resolve_document_share(repeat('1', 64))), 0, 'a revoked link opens nothing');
 reset role;
-select is((select count(*)::int from public.audit_logs where action = 'document.share_access' and organization_id = pg_temp.id('org')), 1, 'link accesses are logged');
+select is((select count(*)::int from public.audit_logs where action = 'document.share_access' and organization_id = pg_temp.id('org')), 2, 'every link opening is logged, even when the file is blocked');
 select is((select count(*)::int from storage.buckets where id = 'documents' and not public), 1, 'the documents bucket is private');
 
 select * from finish();

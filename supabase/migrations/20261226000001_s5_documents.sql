@@ -88,7 +88,10 @@ create table public.document_versions (
   mime_type text not null check (char_length(mime_type) <= 120),
   size_bytes integer not null check (size_bytes between 1 and 10485760),
   checksum text not null check (checksum ~ '^[0-9a-f]{64}$'),
-  scan_status text not null default 'unscanned' check (scan_status in ('pending', 'clean', 'infected', 'unscanned')),
+  -- pending : bloqué jusqu'à validation par un gestionnaire (ou un antivirus plus tard) ; infected : bloqué définitivement.
+  scan_status text not null default 'pending' check (scan_status in ('pending', 'clean', 'infected')),
+  reviewed_by uuid references auth.users (id),
+  reviewed_at timestamptz,
   created_by uuid not null references auth.users (id),
   created_at timestamptz not null default now(),
   unique (document_id, version_no),
@@ -96,6 +99,7 @@ create table public.document_versions (
 );
 create index document_versions_org_idx on public.document_versions (organization_id);
 create index document_versions_created_by_idx on public.document_versions (created_by);
+create index document_versions_reviewed_by_idx on public.document_versions (reviewed_by);
 
 alter table public.documents add constraint documents_current_version_fk
   foreign key (current_version_id) references public.document_versions (id) on delete set null;
@@ -299,7 +303,12 @@ create policy documents_objects_delete on storage.objects for delete to authenti
   using (bucket_id = 'documents'
     and private.has_permission(private.try_uuid((storage.foldername(name))[1]), 'documents.write'));
 create policy documents_objects_select on storage.objects for select to authenticated
-  using (bucket_id = 'documents' and exists (select 1 from public.document_versions v where v.storage_path = name));
+  using (bucket_id = 'documents' and exists (
+    select 1 from public.document_versions v
+    where v.storage_path = name
+      -- Fichier non validé : seuls les gestionnaires l'ouvrent, pour le vérifier.
+      and (v.scan_status = 'clean'
+        or (v.scan_status = 'pending' and private.has_permission(v.organization_id, 'documents.write')))));
 
 -- ---------------------------------------------------------------------------
 -- Fonctions métier
@@ -325,10 +334,37 @@ begin
   values (s.organization_id, (select auth.uid()), 'document.share_access', 'document', s.document_id);
   return query
     select v.storage_path, v.original_name, v.mime_type, d.title
-    from public.documents d join public.document_versions v on v.id = d.current_version_id
-    where d.id = s.document_id and v.scan_status <> 'infected';
+    from public.documents d join public.document_versions v on v.document_id = d.id
+    where d.id = s.document_id and v.scan_status = 'clean'
+    order by v.version_no desc
+    limit 1;
 end;
 $$;
+
+-- Validation d'une version (M07, fiche sécurité §9) : un gestionnaire la libère ou la bloque. Journalisé.
+create function public.review_document_version(p_version_id uuid, p_clean boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := private.require_user();
+  v public.document_versions;
+begin
+  select * into v from public.document_versions where id = p_version_id;
+  if not found or p_clean is null or not private.has_permission(v.organization_id, 'documents.write') then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  if v.scan_status <> 'pending' then
+    raise exception 'already reviewed' using errcode = '23514', constraint = 'document_versions_review';
+  end if;
+  update public.document_versions
+  set scan_status = case when p_clean then 'clean' else 'infected' end, reviewed_by = uid, reviewed_at = now()
+  where id = p_version_id;
+  insert into public.audit_logs (organization_id, actor_user_id, action, entity_type, entity_id)
+  values (v.organization_id, uid, case when p_clean then 'document.approved' else 'document.blocked' end,
+    'document_version', v.id);
+end;
+$$;
+revoke all on function public.review_document_version(uuid, boolean) from public, anon;
+grant execute on function public.review_document_version(uuid, boolean) to authenticated;
 
 -- Reçus : générés à la demande (S4). Le lien transactions.receipt_document_id est prêt pour un archivage ultérieur.
 alter table public.transactions add constraint transactions_receipt_document_fk
