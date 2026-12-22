@@ -13,6 +13,7 @@ export default async function AdminLayout({ children }: LayoutProps<'/app/admin'
     { href: '/app/admin/privacy', label: t('platform.privacy') },
     { href: '/app/admin/moderation', label: t('platform.moderation') },
     { href: '/app/admin/legal', label: t('platform.legal') },
+    { href: '/app/admin/contact', label: t('platform.contact') },
   ];
   return (
     <div className="flex flex-col gap-6">

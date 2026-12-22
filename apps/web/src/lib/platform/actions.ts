@@ -184,3 +184,14 @@ export async function expertStatusAction(_prev: FormState, form: FormData): Prom
   revalidatePath('/app/expert', 'layout');
   return { success: 'platform.saved' };
 }
+
+export async function handleContactAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const s = await session();
+  const messageId = field(form, 'messageId');
+  if (!s) return { error: 'error.rateLimited' };
+  if (!uuidSchema.safeParse(messageId).success) return { error: 'error.forbidden' };
+  const { error } = await s.supabase.rpc('admin_handle_contact_message', { p_id: messageId });
+  if (error) return { error: dbErrorKey(error, 'admin_handle_contact_message') };
+  revalidatePath(`${ADMIN}/contact`);
+  return { success: 'platform.saved' };
+}

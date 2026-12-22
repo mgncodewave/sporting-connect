@@ -32,3 +32,15 @@ export const subscriptionChangeSchema = z.object({
 export const resolutionSchema = z.object({
   note: z.string().trim().max(1000, 'field.tooLong'),
 });
+
+/** Public contact form (site vitrine). Mirrors the database checks on contact_messages. */
+export const contactSchema = z.object({
+  name: z.string().trim().min(2, 'contact.nameInvalid').max(100, 'field.tooLong'),
+  email: z.string().trim().max(254, 'field.tooLong').pipe(z.email('email.invalid')),
+  organization: z
+    .string()
+    .trim()
+    .max(150, 'field.tooLong')
+    .refine((v) => v === '' || v.length >= 2, 'field.invalid'),
+  message: z.string().trim().min(10, 'contact.messageInvalid').max(2000, 'field.tooLong'),
+});
