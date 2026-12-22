@@ -2,6 +2,13 @@
 
 Format : date — version — document/zone — changement (exigences référencées).
 
+## 2026-12-22 — S6
+
+- 03 — schéma : `organization_profiles` (présentation, ville, affichage des coordonnées), `org_connections` (paire unique, `pending/accepted/declined`), `org_messages` (ajout seul), `network_posts` (≤ 90 jours), `network_post_reports`. M08-01 à M08-04.
+- adr/008 — visibilité choisie, annuaire par fonctions, mise en relation et messagerie entre organisations, annonces signalables.
+- Correctif : limite de tentatives 2FA par compte (10) et par IP (60) au lieu de 10 par IP.
+- Reportés : modération plateforme des annonces signalées, messagerie entre personnes.
+
 ## 2026-12-22 — S5
 
 - 03 — schéma : `document_folders`, `documents` (+ `tags text[]`, `confidentiality`, `member_id`), `document_versions` (+ `checksum`, `scan_status`), `document_shares` (rôle ou empreinte de jeton), `notifications` (+ `dedupe_key`) ; bucket privé `documents`. M07-01 à M07-07, M10-01 (in-app).
