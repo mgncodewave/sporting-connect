@@ -55,7 +55,7 @@ export function dbErrorKey(error: { code?: string; message?: string }, scope: st
     case '23503':
       return 'error.roleInUse';
     case '54000':
-      return 'error.orgLimit';
+      return error.message?.includes('plan limit') ? 'error.planLimit' : 'error.orgLimit';
     case '22023':
       return error.message?.includes('invitation') ? 'error.invitationInvalid' : 'error.generic';
     default:

@@ -28,7 +28,7 @@ export async function setConsentAction(_prev: FormState, form: FormData): Promis
   const parsed = consentSchema.safeParse({ purpose: field(form, 'purpose'), grant: field(form, 'grant') });
   if (!parsed.success) return { error: 'error.forbidden' };
   const { supabase, userId } = await session();
-  if (isRateLimited(`consent:${userId}`, 60)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`consent:${userId}`, 60)) return { error: 'error.rateLimited' };
   const { error } = await supabase.rpc('set_consent', {
     p_member: memberId,
     p_purpose: parsed.data.purpose,
@@ -46,7 +46,7 @@ export async function requestErasureAction(_prev: FormState, form: FormData): Pr
   const parsed = erasureSchema.safeParse({ message: field(form, 'message') });
   if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error.issues) };
   const { supabase, userId } = await session();
-  if (isRateLimited(`erasure:${userId}`, 5)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`erasure:${userId}`, 5)) return { error: 'error.rateLimited' };
   const { error } = await supabase.rpc('request_erasure', { p_message: parsed.data.message || undefined });
   if (error) return { error: dbErrorKey(error, 'request_erasure') };
   revalidatePath('/app/account/data');

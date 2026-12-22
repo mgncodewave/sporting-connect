@@ -1,12 +1,22 @@
-// shortcut: in-memory, per server instance — move to a shared store (Redis/Upstash) before multi-instance prod (S9).
-const WINDOW_MS = 10 * 60 * 1000;
-const hits = new Map<string, number[]>();
+import 'server-only';
+import { createHash } from 'node:crypto';
+import { createSupabaseAdminClient } from '@/lib/supabase/admin';
+import { memoryLimited, WINDOW_MS } from './memory-limit';
 
-/** Returns true when `key` exceeded `max` attempts within the window. */
-export function isRateLimited(key: string, max = 10, now = Date.now()): boolean {
-  const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
-  recent.push(now);
-  hits.set(key, recent);
-  if (hits.size > 10_000) hits.clear(); // bound memory
-  return recent.length > max;
+/**
+ * Shared across server instances (database counter, server-side secret key only).
+ * Keys are hashed: e-mails and IPs never reach the table. Falls back to memory if the store is unreachable.
+ */
+export async function isRateLimited(key: string, max = 10): Promise<boolean> {
+  const admin = createSupabaseAdminClient();
+  if (admin) {
+    const { data, error } = await admin.rpc('hit_rate_limit', {
+      p_key: createHash('sha256').update(key).digest('hex'),
+      p_max: max,
+      p_window_seconds: WINDOW_MS / 1000,
+    });
+    if (!error) return data === true;
+    console.error(`[rate-limit] shared store failed: ${error.code}`);
+  }
+  return memoryLimited(key, max);
 }

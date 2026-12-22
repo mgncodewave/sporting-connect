@@ -74,7 +74,7 @@ export async function createTransactionAction(_prev: FormState, form: FormData):
       }),
     };
   }
-  if (isRateLimited(`tx:${c.userId}`, 120)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`tx:${c.userId}`, 120)) return { error: 'error.rateLimited' };
   // The entry belongs to the season whose dates contain it (season totals, M06-07).
   const { data: season } = await c.supabase
     .from('seasons')
@@ -171,7 +171,7 @@ export async function recordPaymentAction(_prev: FormState, form: FormData): Pro
       fieldErrors: fe(parsed.error.issues, { account_id: 'accountId', paid_on: 'paidOn', provider_ref: 'providerRef' }),
     };
   }
-  if (isRateLimited(`pay:${c.userId}`, 60)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`pay:${c.userId}`, 60)) return { error: 'error.rateLimited' };
   const p = parsed.data;
   const { error } = await c.supabase.rpc('record_payment', {
     p_member_fee_id: feeId,

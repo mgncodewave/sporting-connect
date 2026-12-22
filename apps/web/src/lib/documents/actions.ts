@@ -85,7 +85,7 @@ export async function uploadDocumentAction(_prev: FormState, form: FormData): Pr
       ),
     };
   }
-  if (isRateLimited(`doc-upload:${c.userId}`, 30)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`doc-upload:${c.userId}`, 30)) return { error: 'error.rateLimited' };
   const up = await readUpload(form);
   if ('key' in up) return { fieldErrors: { file: up.key } };
 
@@ -109,7 +109,7 @@ export async function addVersionAction(_prev: FormState, form: FormData): Promis
   const c = await context(form);
   const documentId = field(form, 'documentId');
   if (!c || !uuidSchema.safeParse(documentId).success) return { error: 'error.forbidden' };
-  if (isRateLimited(`doc-upload:${c.userId}`, 30)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`doc-upload:${c.userId}`, 30)) return { error: 'error.rateLimited' };
   const up = await readUpload(form);
   if ('key' in up) return { fieldErrors: { file: up.key } };
   const failed = await storeVersion(c, documentId, up);
@@ -173,7 +173,7 @@ export async function createShareLinkAction(_prev: FormState, form: FormData): P
   if (!c || !uuidSchema.safeParse(documentId).success) return { error: 'error.forbidden' };
   const parsed = shareLinkSchema.safeParse({ days: field(form, 'days') });
   if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error.issues) };
-  if (isRateLimited(`share:${c.userId}`, 20)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`share:${c.userId}`, 20)) return { error: 'error.rateLimited' };
   const token = randomBytes(32).toString('hex');
   const { error } = await c.supabase.from('document_shares').insert({
     organization_id: c.orgId,

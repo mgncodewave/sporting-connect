@@ -158,7 +158,7 @@ export async function createEventAction(_prev: FormState, form: FormData): Promi
     };
   }
   const { supabase, userId } = await requireUser();
-  if (isRateLimited(`event-create:${userId}`, 60)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`event-create:${userId}`, 60)) return { error: 'error.rateLimited' };
 
   // The club's time zone comes from the database (RLS), never from the form.
   const { data: org } = await supabase.from('organizations').select('timezone').eq('id', orgId).maybeSingle();

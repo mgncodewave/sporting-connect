@@ -59,7 +59,7 @@ export async function openLegalRequestAction(_prev: FormState, form: FormData): 
     priority: field(form, 'priority'),
   });
   if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error.issues) };
-  if (isRateLimited(`legal:${c.userId}`, 5)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`legal:${c.userId}`, 5)) return { error: 'error.rateLimited' };
   const { error } = await c.supabase.rpc('open_legal_request', {
     p_org: c.orgId,
     p_subject: parsed.data.subject,
@@ -78,7 +78,7 @@ export async function sendLegalMessageAction(_prev: FormState, form: FormData): 
   if (!c || !uuidSchema.safeParse(requestId).success) return { error: 'error.forbidden' };
   const parsed = legalMessageSchema.safeParse({ body: field(form, 'body') });
   if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error.issues) };
-  if (isRateLimited(`legalmsg:${c.userId}`, 60)) return { error: 'error.rateLimited' };
+  if (await isRateLimited(`legalmsg:${c.userId}`, 60)) return { error: 'error.rateLimited' };
   const { error } = await c.supabase
     .from('legal_request_messages')
     .insert({ legal_request_id: requestId, body: parsed.data.body });

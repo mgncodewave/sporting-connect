@@ -19,7 +19,7 @@ export default async function SharePage({ params }: PageProps<'/share/[token]'>)
   const admin = createSupabaseAdminClient();
   let message: 'share.invalid' | 'share.disabled' | 'error.rateLimited' = 'share.invalid';
   if (!admin) message = 'share.disabled';
-  else if (isRateLimited(await clientKey('share-open'), 30)) message = 'error.rateLimited';
+  else if (await isRateLimited(await clientKey('share-open'), 30)) message = 'error.rateLimited';
   else if (/^[0-9a-f]{64}$/.test(token)) {
     const supabase = await createSupabaseServerClient();
     const { data } = await supabase.rpc('resolve_document_share', { p_token: token });
