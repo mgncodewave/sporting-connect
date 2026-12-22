@@ -2,6 +2,7 @@ import { headers } from 'next/headers';
 import Link from 'next/link';
 import { t } from '@sc/shared';
 import { PillNav } from '@sc/ui';
+import { NavScroller } from '@/components/nav-scroller';
 import { getOrgContext } from '@/lib/org/context';
 
 export default async function OrgLayout({ children, params }: LayoutProps<'/app/[orgId]'>) {
@@ -59,9 +60,9 @@ export default async function OrgLayout({ children, params }: LayoutProps<'/app/
           </ul>
         </details>
         <div className="flex min-w-0 max-w-full items-center gap-3">
-          <div className="min-w-0">
+          <NavScroller>
             <PillNav items={nav} label={org.name} />
-          </div>
+          </NavScroller>
           {/* M10-01: in-app notifications */}
           <Link
             href={`${base}/notifications`}

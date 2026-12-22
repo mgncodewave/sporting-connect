@@ -76,7 +76,7 @@ export function Backdrop() {
           alt=""
           width={240}
           height={93}
-          className="w-[78vmin] max-w-none animate-spin-slow opacity-25"
+          className="w-[78vmin] max-w-none animate-spin-slow opacity-15"
         />
       </div>
 

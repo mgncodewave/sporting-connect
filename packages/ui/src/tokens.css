@@ -40,7 +40,7 @@
   /* Typographie */
   --font-heading: var(--font-montserrat), 'Montserrat', ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --text-display: 3rem;
+  --text-display: clamp(2rem, 1.2rem + 3.5vw, 3rem); /* 32 px sur mobile, 48 px dès ~1000 px */
   --text-h1: 2rem;
   --text-h2: 1.5rem;
   --text-h3: 1.25rem;
@@ -83,7 +83,7 @@
   --animate-wave-slow: wave 14s linear infinite reverse;
 
   /* Verre dépoli (Mindora) : blanc translucide, contraste AA conservé (fond clair dessous). */
-  --color-glass: #ffffff94;
+  --color-glass: #ffffffc2; /* 76 % : le texte reste lisible au-dessus du fond animé */
   --color-glass-line: #ffffffcc;
 
   @keyframes rise {
