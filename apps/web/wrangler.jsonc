@@ -8,5 +8,5 @@
   "observability": { "enabled": true },
   // Secrets (SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, PAYMENT_WEBHOOK_SECRET) are set with
   // `wrangler secret put` or in the Cloudflare dashboard, never here.
-  "vars": { "NODE_ENV": "production" }
+  "vars": { "NODE_ENV": "production" },
 }
