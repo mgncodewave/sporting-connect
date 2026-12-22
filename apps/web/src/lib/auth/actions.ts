@@ -144,9 +144,13 @@ export async function verifyMfaAction(_prev: FormState, form: FormData): Promise
   const next = safeNextPath(field(form, 'next'));
   const parsed = totpSchema.safeParse({ factorId: field(form, 'factorId'), code: field(form, 'code') });
   if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error.issues) };
-  if (isRateLimited(await clientKey('mfa'))) return { error: 'error.rateLimited' };
 
   const supabase = await createSupabaseServerClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims?.sub) redirect('/login');
+  // Per account (TOTP guessing targets one account), plus a looser per-IP cap: a club office shares one IP.
+  const perUser = isRateLimited(`mfa:${claims.claims.sub}`, 10);
+  if (perUser || isRateLimited(await clientKey('mfa'), 60)) return { error: 'error.rateLimited' };
   const { error } = await supabase.auth.mfa.challengeAndVerify(parsed.data);
   if (error) return { fieldErrors: { code: 'error.invalidOtp' } };
   await audit(supabase, field(form, 'mode') === 'enroll' ? 'auth.mfa_enrolled' : 'auth.mfa_verified');
