@@ -8,7 +8,10 @@ export default async function OrgLayout({ children, params }: LayoutProps<'/app/
   const { orgId } = await params;
   const { supabase, org } = await getOrgContext(orgId);
   const path = (await headers()).get('x-pathname') ?? '';
-  const { data: orgs } = await supabase.from('organizations').select('id, name').order('name');
+  const [{ data: orgs }, { count: unread }] = await Promise.all([
+    supabase.from('organizations').select('id, name').order('name'),
+    supabase.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null),
+  ]);
 
   const base = `/app/${org.id}`;
   const nav = [
@@ -16,6 +19,7 @@ export default async function OrgLayout({ children, params }: LayoutProps<'/app/
     { href: `${base}/members`, label: t('nav.members'), current: path.startsWith(`${base}/members`) },
     { href: `${base}/teams`, label: t('nav.teams'), current: path.startsWith(`${base}/teams`) },
     { href: `${base}/calendar`, label: t('nav.calendar'), current: path.startsWith(`${base}/calendar`) },
+    { href: `${base}/documents`, label: t('nav.documents'), current: path.startsWith(`${base}/documents`) },
     { href: `${base}/finance`, label: t('nav.finance'), current: path.startsWith(`${base}/finance`) },
     { href: `${base}/settings`, label: t('nav.settings'), current: path.startsWith(`${base}/settings`) },
   ];
@@ -52,7 +56,28 @@ export default async function OrgLayout({ children, params }: LayoutProps<'/app/
             </li>
           </ul>
         </details>
-        <PillNav items={nav} label={org.name} />
+        <div className="flex min-w-0 max-w-full items-center gap-3">
+          <div className="min-w-0">
+            <PillNav items={nav} label={org.name} />
+          </div>
+          {/* M10-01: in-app notifications */}
+          <Link
+            href={`${base}/notifications`}
+            aria-current={path.startsWith(`${base}/notifications`) ? 'page' : undefined}
+            className="relative inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full border border-glass-line bg-glass px-4 text-app font-semibold text-navy-900 shadow-float backdrop-blur-md"
+          >
+            <svg aria-hidden viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2">
+              <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+            <span className="sr-only">{t('notifications.title')}</span>
+            {unread ? (
+              <span className="rounded-full bg-orange-500 px-2 text-caption font-bold text-navy-900">
+                {unread}
+                <span className="sr-only"> {t('notifications.unread')}</span>
+              </span>
+            ) : null}
+          </Link>
+        </div>
       </div>
       {children}
     </div>

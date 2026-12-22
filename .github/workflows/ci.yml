@@ -57,14 +57,16 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Start local Supabase (ephemeral CI keys only)
-        run: pnpm exec supabase start -x edge-runtime,studio,realtime,logflare,vector,imgproxy,postgres-meta,storage-api
+        run: pnpm exec supabase start -x edge-runtime,studio,realtime,logflare,vector,imgproxy,postgres-meta
       - name: RLS isolation tests (pgTAP)
         run: pnpm test:rls
       - name: Configure web env from the ephemeral stack
         run: |
-          eval "$(pnpm exec supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY)=')"
+          eval "$(pnpm exec supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|SECRET_KEY)=')"
           echo "::add-mask::$PUBLISHABLE_KEY"
-          printf 'SUPABASE_URL=%s\nSUPABASE_PUBLISHABLE_KEY=%s\n' "$API_URL" "$PUBLISHABLE_KEY" > apps/web/.env.local
+          echo "::add-mask::$SECRET_KEY"
+          # Ephemeral local stack keys only (share links need the server-only secret key).
+          printf 'SUPABASE_URL=%s\nSUPABASE_PUBLISHABLE_KEY=%s\nSUPABASE_SECRET_KEY=%s\n' "$API_URL" "$PUBLISHABLE_KEY" "$SECRET_KEY" > apps/web/.env.local
       - run: pnpm --filter @sc/shared build
       - run: pnpm --filter @sc/web exec playwright install --with-deps chromium
       - name: E2E (Playwright)

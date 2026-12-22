@@ -2,6 +2,14 @@
 
 Format : date — version — document/zone — changement (exigences référencées).
 
+## 2026-12-22 — S5
+
+- 03 — schéma : `document_folders`, `documents` (+ `tags text[]`, `confidentiality`, `member_id`), `document_versions` (+ `checksum`, `scan_status`), `document_shares` (rôle ou empreinte de jeton), `notifications` (+ `dedupe_key`) ; bucket privé `documents`. M07-01 à M07-07, M10-01 (in-app).
+- adr/007 — stockage privé, versions en ajout seul, partage par lien à jeton haché, alertes d'expiration.
+- Correctif S4 : l'échéance par défaut des cotisations suit le fuseau de l'organisation.
+- Fichiers bloqués jusqu'à validation par un gestionnaire (`document_versions.scan_status`, `reviewed_by`, `reviewed_at`).
+- Reportés : antivirus automatique, e-mail/SMS des notifications, archivage des reçus, pièces jointes de la fiche membre (M03-08).
+
 ## 2026-12-21 — S4
 
 - 03 — schéma : `financial_accounts`, `transaction_categories` (catégories système par code traduit), `transactions` (+ `reversal_of`, ajout seul), `fee_plans`, `member_fees`, `payments` (+ `organization_id`, `created_by`), `organizations.receipt_seq`, vue `account_balances`. M06-01 à M06-05, M06-07.

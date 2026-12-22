@@ -5,6 +5,8 @@ import { z } from 'zod';
 const schema = z.object({
   SUPABASE_URL: z.url(),
   SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
+  // Secret key: only for temporary share links (lib/supabase/admin.ts). Optional: without it, links are disabled.
+  SUPABASE_SECRET_KEY: z.string().min(20).optional(),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
 });
 

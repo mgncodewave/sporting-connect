@@ -12,6 +12,8 @@ export interface FormState {
   email?: string;
   /** Invitation link, shown once to the inviter. */
   inviteLink?: string;
+  /** Temporary share link, shown once to its creator. */
+  shareLink?: string;
 }
 
 type ZodLikeIssue = { path: PropertyKey[]; message: string };
