@@ -41,3 +41,9 @@ docs/_sources/
 docs/01_cahier_des_charges.md
 docs/09_fiche_securite.md
 docs/10_prompts_conception.md
+
+# Cloudflare (OpenNext)
+.open-next/
+.wrangler/
+.dev.vars*
+!.dev.vars.example
