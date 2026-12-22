@@ -743,6 +743,17 @@ const fr = {
   'quick.event': 'Planifier un événement',
   'quick.document': 'Déposer un document',
   'quick.transaction': 'Saisir une écriture',
+  'dash.hello': 'Bonjour {name}',
+  'dash.helloAnon': 'Bonjour',
+  'dash.growth': 'Nouveaux membres',
+  'dash.growthHint': 'Inscriptions des 6 derniers mois',
+  'dash.growthTotal': '{n} sur la période',
+  'dash.agenda': 'Prochains rendez-vous',
+  'dash.agendaEmpty': 'Aucune séance ni match prévu.',
+  'dash.agendaAll': 'Tout le calendrier',
+  'dash.recent': 'Derniers inscrits',
+  'dash.recentEmpty': 'Aucun membre pour le moment.',
+  'dash.recentAll': 'Tous les membres',
 } as const;
 
 export type MessageKey = keyof typeof fr;
@@ -1487,6 +1498,17 @@ const en: Record<MessageKey, string> = {
   'quick.event': 'Plan an event',
   'quick.document': 'Upload a document',
   'quick.transaction': 'Record a transaction',
+  'dash.hello': 'Hello {name}',
+  'dash.helloAnon': 'Hello',
+  'dash.growth': 'New members',
+  'dash.growthHint': 'Sign-ups over the last 6 months',
+  'dash.growthTotal': '{n} over the period',
+  'dash.agenda': 'Coming up',
+  'dash.agendaEmpty': 'No session or game planned.',
+  'dash.agendaAll': 'Full calendar',
+  'dash.recent': 'Latest members',
+  'dash.recentEmpty': 'No member yet.',
+  'dash.recentAll': 'All members',
 };
 
 const dictionaries: Record<Locale, Record<MessageKey, string>> = { fr, en };
