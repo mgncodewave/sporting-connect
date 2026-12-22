@@ -8,3 +8,4 @@ export * from './legal.js';
 export * from './members.js';
 export * from './organization.js';
 export * from './permissions.js';
+export * from './stats.js';

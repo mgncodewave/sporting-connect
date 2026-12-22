@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation';
 import {
   DIRECTIONS,
   accountSchema,
+  budgetLineSchema,
+  budgetSchema,
   feePlanSchema,
   paymentSchema,
   transactionSchema,
@@ -186,4 +188,65 @@ export async function recordPaymentAction(_prev: FormState, form: FormData): Pro
   }
   for (const path of ['', '/journal', '/fees', `/fees/${feeId}`]) revalidatePath(`/app/${c.orgId}/finance${path}`);
   return { success: 'payment.created' };
+}
+
+const budgetPath = (orgId: string) => `/app/${orgId}/finance/budget`;
+
+/** M06-06: one budget per season (unique in the database). */
+export async function createBudgetAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const c = await context(form);
+  if (!c) return { error: 'error.forbidden' };
+  const parsed = budgetSchema.safeParse({ season_id: field(form, 'seasonId'), name: field(form, 'name') });
+  if (!parsed.success) return { fieldErrors: fe(parsed.error.issues, { season_id: 'seasonId' }) };
+  const { error } = await c.supabase.from('budgets').insert({ organization_id: c.orgId, ...parsed.data });
+  if (error) return { error: uniqueOr(error.code, 'budget.duplicate', 'create_budget') };
+  revalidatePath(budgetPath(c.orgId));
+  redirect(`${budgetPath(c.orgId)}?season=${parsed.data.season_id}`);
+}
+
+/** Adds a line, or changes the planned amount of the category already in the budget. RLS: draft budgets only. */
+export async function saveBudgetLineAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const c = await context(form);
+  const budgetId = field(form, 'budgetId');
+  if (!c || !uuidSchema.safeParse(budgetId).success) return { error: 'error.forbidden' };
+  const parsed = budgetLineSchema(c.currency).safeParse({
+    category_id: field(form, 'categoryId'),
+    planned_amount: field(form, 'plannedAmount'),
+  });
+  if (!parsed.success) {
+    return { fieldErrors: fe(parsed.error.issues, { category_id: 'categoryId', planned_amount: 'plannedAmount' }) };
+  }
+  const line = { organization_id: c.orgId, budget_id: budgetId, ...parsed.data };
+  let { error } = await c.supabase.from('budget_lines').insert(line);
+  if (error?.code === '23505') {
+    ({ error } = await c.supabase
+      .from('budget_lines')
+      .update({ planned_amount: parsed.data.planned_amount })
+      .eq('budget_id', budgetId)
+      .eq('category_id', parsed.data.category_id));
+  }
+  if (error) return { error: dbErrorKey(error, 'save_budget_line') };
+  revalidatePath(budgetPath(c.orgId));
+  return { success: 'budget.saved' };
+}
+
+export async function deleteBudgetLineAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const c = await context(form);
+  const lineId = field(form, 'lineId');
+  if (!c || !uuidSchema.safeParse(lineId).success) return { error: 'error.forbidden' };
+  const { error } = await c.supabase.from('budget_lines').delete().eq('id', lineId).eq('organization_id', c.orgId);
+  if (error) return { error: dbErrorKey(error, 'delete_budget_line') };
+  revalidatePath(budgetPath(c.orgId));
+  return {};
+}
+
+/** Locks the budget (audited). */
+export async function approveBudgetAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const c = await context(form);
+  const budgetId = field(form, 'budgetId');
+  if (!c || !uuidSchema.safeParse(budgetId).success) return { error: 'error.forbidden' };
+  const { error } = await c.supabase.rpc('approve_budget', { p_budget: budgetId });
+  if (error) return { error: dbErrorKey(error, 'approve_budget') };
+  revalidatePath(budgetPath(c.orgId));
+  return { success: 'budget.approved' };
 }
