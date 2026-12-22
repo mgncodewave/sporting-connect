@@ -2,6 +2,12 @@
 
 Format : date — version — document/zone — changement (exigences référencées).
 
+## 2026-12-22 — Campagne de tests V1
+
+- Rapport, matrice, registre des défauts (`docs/tests/`), conformité sécurité, traçabilité.
+- Tests ajoutés : `security.spec`, `platform-admin.spec`, `security_catalog`.
+- Corrigés : droits visiteurs en trop sur 5 fonctions réseau (D-01), redirection HTTP → HTTPS (D-02), en-tête CORP (D-03).
+
 ## 2026-12-22 — Site vitrine
 
 - Pages publiques avant la connexion (maquette « home », « tarifs », « annuaire ») : Accueil, Fonctionnalités, Tarifs, Annuaire, Contact, au style « cartes flottantes ». Indexables ; l'application reste non indexée (robots.txt).

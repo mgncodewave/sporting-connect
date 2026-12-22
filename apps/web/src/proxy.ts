@@ -27,6 +27,13 @@ function buildCsp(nonce: string, isDev: boolean): string {
 /** Per request: CSP nonce, Supabase session refresh (JWT verified via getClaims) and route protection. */
 export async function proxy(request: NextRequest) {
   const isDev = env.NODE_ENV === 'development';
+  // HTTP -> HTTPS (D-02): the hosting edge does not force it on its default domain. Local servers stay on HTTP.
+  const { protocol, hostname } = request.nextUrl;
+  if (isProd && protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includes(hostname)) {
+    const secure = request.nextUrl.clone();
+    secure.protocol = 'https:';
+    return NextResponse.redirect(secure, 308);
+  }
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const csp = buildCsp(nonce, isDev);
 
