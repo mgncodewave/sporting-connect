@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sporting-connect-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  // Secrets (SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, PAYMENT_WEBHOOK_SECRET) are set with
+  // `wrangler secret put` or in the Cloudflare dashboard, never here.
+  "vars": { "NODE_ENV": "production" }
+}

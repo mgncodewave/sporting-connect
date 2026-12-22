@@ -7,6 +7,10 @@ onlyBuiltDependencies:
   - supabase
   - unrs-resolver
   - '@nestjs/core'
+  - workerd
+ignoredBuiltDependencies:
+  # Telemetry only (pulled in by @opennextjs/cloudflare).
+  - '@scarf/scarf'
 overrides:
   # GHSA (Dependabot #1): @nestjs/cli pins minimatch 11.0.9; 11.0.10 is the patched release.
   minimatch@11.0.9: 11.0.10

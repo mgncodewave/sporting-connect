@@ -2,6 +2,10 @@
 
 Format : date — version — document/zone — changement (exigences référencées).
 
+## 2026-12-22 — Hébergement
+
+- adr/012 — application web sur Cloudflare Workers (adaptateur OpenNext), build Linux, secrets dans le tableau de bord.
+
 ## 2026-12-22 — S9
 
 - 03 — schéma : `plans`, `plan_features`, `subscriptions`, `platform_invoices` (+ `plan_id`, `billing_cycle`), `platform_payments`, `privacy_requests` (+ `handled_by`, `resolution_note`) ; schéma privé : `platform_admins`, `rate_limits`. M12, back-office.
