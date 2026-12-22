@@ -27,7 +27,9 @@ export default async function NotificationsPage({ params }: PageProps<'/app/[org
       ? t('notification.document.expiring')
           .replace('{title}', p.title ?? '')
           .replace('{date}', dmy(p.expires_on ?? ''))
-      : type;
+      : type.startsWith('network.connection_')
+        ? t(`notification.${type}` as 'notification.network.connection_requested').replace('{org}', p.org_name ?? '')
+        : type;
 
   return (
     <Card className="sc-stagger rounded-2xl p-8">
@@ -58,6 +60,14 @@ export default async function NotificationsPage({ params }: PageProps<'/app/[org
                 <span className={n.read_at ? 'text-muted-strong' : 'font-semibold text-navy-900'}>
                   {text(n.type, p)}
                 </span>
+                {p.connection_id && (
+                  <Link
+                    href={`/app/${org.id}/network`}
+                    className="inline-flex min-h-11 items-center text-link underline"
+                  >
+                    {t('network.title')}
+                  </Link>
+                )}
                 {p.document_id && (
                   <Link
                     href={`/app/${org.id}/documents/${p.document_id}`}
