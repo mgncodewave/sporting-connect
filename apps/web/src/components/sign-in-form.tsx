@@ -27,6 +27,7 @@ export function SignInForm({ next }: { next?: string }) {
         id="password"
         name="password"
         type="password"
+        reveal={{ show: t('auth.showPassword'), hide: t('auth.hidePassword') }}
         autoComplete="current-password"
         required
         label={t('auth.password')}

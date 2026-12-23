@@ -45,6 +45,7 @@ export function SignUpForm({ next }: { next?: string }) {
         id="password"
         name="password"
         type="password"
+        reveal={{ show: t('auth.showPassword'), hide: t('auth.hidePassword') }}
         autoComplete="new-password"
         required
         minLength={12}
