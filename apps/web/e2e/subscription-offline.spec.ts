@@ -12,7 +12,7 @@ test('subscription page, closed back-office and offline members list', async ({ 
   await expect(page.getByText(/Membres actifs/)).toBeVisible();
 
   await page.goto('/app/admin');
-  await expect(page.getByRole('heading', { name: 'This page could not be found.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Page introuvable' })).toBeVisible();
 
   // Offline: the members list opened once stays readable without network.
   await page.goto(`${org}/members`);

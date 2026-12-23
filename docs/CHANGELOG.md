@@ -2,6 +2,13 @@
 
 Format : date — version — document/zone — changement (exigences référencées).
 
+## 2026-12-23 — Site public : confiance et référencement
+
+- Pages Mentions légales, Confidentialité et CGU (modèles, mentions [À COMPLÉTER] à valider par un juriste), liens dans le pied de page et à l'inscription.
+- Bandeau de consentement (Accepter / Refuser / Personnaliser, modifiable) ; Cloudflare Web Analytics sans cookie chargé seulement après accord (`CF_ANALYTICS_TOKEN`).
+- `sitemap.xml`, `robots.txt` avec sitemap, page 404 personnalisée, URL canoniques, image de partage Open Graph / Twitter, vérification Search Console (`GOOGLE_SITE_VERIFICATION`), `SITE_URL`.
+- Logo décoratif de l'accueil en arrière-plan CSS (D-05) ; test de liens cassés sur les pages publiques.
+
 ## 2026-12-22 — Campagne de tests V1
 
 - Rapport, matrice, registre des défauts (`docs/tests/`), conformité sécurité, traçabilité.

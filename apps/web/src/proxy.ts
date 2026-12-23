@@ -13,7 +13,7 @@ function buildCsp(nonce: string, isDev: boolean): string {
     isDev ? "style-src 'self' 'unsafe-inline'" : `style-src 'self' 'nonce-${nonce}'`,
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self'${env.CF_ANALYTICS_TOKEN ? ' https://cloudflareinsights.com' : ''}`,
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",

@@ -5,8 +5,9 @@ import { Card } from '@sc/ui';
 import { linkButton } from '@/components/site/link-button';
 import { PageHero } from '@/components/site/page-hero';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { pageMeta } from '@/components/site/page-meta';
 
-export const metadata: Metadata = { title: t('site.nav.pricing'), description: t('site.pricing.lead') };
+export const metadata: Metadata = pageMeta('/tarifs', t('site.nav.pricing'), t('site.pricing.lead'));
 
 interface PlanRow {
   code: string;

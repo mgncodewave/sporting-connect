@@ -6,8 +6,9 @@ import { Icon } from '@/components/dashboard/icons';
 import { linkButton } from '@/components/site/link-button';
 import { SITE_MODULES } from '@/components/site/modules';
 import { PageHero } from '@/components/site/page-hero';
+import { pageMeta } from '@/components/site/page-meta';
 
-export const metadata: Metadata = { title: t('site.features.title'), description: t('site.features.lead') };
+export const metadata: Metadata = pageMeta('/fonctionnalites', t('site.features.title'), t('site.features.lead'));
 
 export default function FeaturesPage() {
   return (

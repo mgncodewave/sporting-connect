@@ -16,6 +16,16 @@ export default defineConfig({
     trace: 'off',
     channel: process.env.CI ? undefined : 'chrome',
     contextOptions: { reducedMotion: 'reduce' },
+    // Consent already given (declined) so the banner never covers the flows; site-trust.spec tests the banner itself.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: new URL(baseURL).origin,
+          localStorage: [{ name: 'sc-consent-v1', value: '{"analytics":false,"at":"2026-01-01T00:00:00.000Z"}' }],
+        },
+      ],
+    },
   },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'], channel: process.env.CI ? undefined : 'chrome' } },

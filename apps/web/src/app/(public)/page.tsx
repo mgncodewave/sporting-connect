@@ -5,10 +5,11 @@ import { Card } from '@sc/ui';
 import { Icon } from '@/components/dashboard/icons';
 import { linkButton } from '@/components/site/link-button';
 import { SITE_MODULES } from '@/components/site/modules';
+import { pageMeta } from '@/components/site/page-meta';
 
 export const metadata: Metadata = {
+  ...pageMeta('/', `Sporting Connect — ${t('app.tagline')}`, t('site.hero.lead')),
   title: { absolute: `Sporting Connect — ${t('app.tagline')}` },
-  description: t('site.hero.lead'),
 };
 
 const chips = ['members', 'finances', 'documents', 'network', 'legal'] as const;
@@ -63,14 +64,10 @@ export default function HomePage() {
           aria-hidden
           className="absolute -right-40 -bottom-40 size-[28rem] animate-drift-a rounded-full border-[2.5rem] border-navy-500/40"
         />
-        {/* eslint-disable-next-line @next/next/no-img-element -- decorative, strict CSP forbids next/image inline styles */}
-        <img
+        {/* Decorative watermark as a CSS background: no image element to describe or size (D-05). */}
+        <div
           aria-hidden
-          src="/brand/logo-mark.webp"
-          alt=""
-          width={240}
-          height={93}
-          className="absolute -bottom-20 -left-24 w-[30rem] max-w-none animate-spin-slow opacity-10 brightness-0 invert"
+          className="absolute -bottom-20 -left-24 aspect-[240/93] w-[30rem] animate-spin-slow bg-[url(/brand/logo-mark.webp)] bg-contain bg-no-repeat opacity-10 brightness-0 invert"
         />
       </section>
 

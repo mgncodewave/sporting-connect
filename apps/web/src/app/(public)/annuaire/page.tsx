@@ -7,8 +7,9 @@ import { linkButton } from '@/components/site/link-button';
 import { PageHero } from '@/components/site/page-hero';
 import type { DirectoryRow } from '@/lib/network/types';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { pageMeta } from '@/components/site/page-meta';
 
-export const metadata: Metadata = { title: t('site.nav.directory'), description: t('site.directory.lead') };
+export const metadata: Metadata = pageMeta('/annuaire', t('site.nav.directory'), t('site.directory.lead'));
 
 const TYPES = ['club', 'association', 'league', 'federation'] as const;
 type OrgType = (typeof TYPES)[number];
