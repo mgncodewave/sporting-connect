@@ -2,6 +2,12 @@
 
 Format : date — version — document/zone — changement (exigences référencées).
 
+## 2026-12-24 — Aide intégrée et préproduction
+
+- Page Aide dans chaque organisation (une section par module : à quoi ça sert, comment faire, qui peut le faire, FAQ) et bouton « Aide » dans l'en-tête, qui ouvre la section de l'écran courant.
+- Bouton « Afficher / Masquer » sur les champs mot de passe.
+- Préproduction : SMTP Brevo, modèles d'e-mail avec le code (`{{ .Token }}`), code à 6 chiffres valable 10 minutes (réglages du tableau de bord Supabase, à refaire en production).
+
 ## 2026-12-23 — Site public : confiance et référencement
 
 - Pages Mentions légales, Confidentialité et CGU (modèles, mentions [À COMPLÉTER] à valider par un juriste), liens dans le pied de page et à l'inscription.
