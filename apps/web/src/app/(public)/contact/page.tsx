@@ -4,8 +4,9 @@ import { Card, TextField } from '@sc/ui';
 import { SimpleForm } from '@/components/simple-form';
 import { PageHero } from '@/components/site/page-hero';
 import { sendContactAction } from '@/lib/site/actions';
+import { pageMeta } from '@/components/site/page-meta';
 
-export const metadata: Metadata = { title: t('site.contact.title'), description: t('site.contact.lead') };
+export const metadata: Metadata = pageMeta('/contact', t('site.contact.title'), t('site.contact.lead'));
 
 export default function ContactPage() {
   return (

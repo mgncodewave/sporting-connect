@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { t } from '@sc/shared';
 import { PageTransition } from '@/components/page-transition';
+import { ConsentBanner, ConsentSettingsButton } from '@/components/site/consent-banner';
 import { SiteHeader } from '@/components/site/site-header';
+import { env } from '@/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 // The showcase pages are meant to be found: indexable, unlike the app (root layout: noindex).
@@ -25,9 +27,19 @@ export default async function PublicLayout({ children }: LayoutProps<'/'>) {
           <Link href="/contact" className="inline-flex min-h-11 items-center hover:text-navy-900">
             {t('site.nav.contact')}
           </Link>
-          <span className="inline-flex min-h-11 items-center">{t('site.footer.legal')}</span>
+          <Link href="/mentions-legales" className="inline-flex min-h-11 items-center hover:text-navy-900">
+            {t('site.footer.legal')}
+          </Link>
+          <Link href="/confidentialite" className="inline-flex min-h-11 items-center hover:text-navy-900">
+            {t('site.footer.privacy')}
+          </Link>
+          <Link href="/cgu" className="inline-flex min-h-11 items-center hover:text-navy-900">
+            {t('site.footer.terms')}
+          </Link>
+          <ConsentSettingsButton />
         </nav>
       </footer>
+      <ConsentBanner analyticsToken={env.CF_ANALYTICS_TOKEN} />
     </div>
   );
 }
