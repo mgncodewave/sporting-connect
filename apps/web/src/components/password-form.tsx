@@ -16,6 +16,7 @@ export function PasswordForm() {
         id="password"
         name="password"
         type="password"
+        reveal={{ show: t('auth.showPassword'), hide: t('auth.hidePassword') }}
         autoComplete="new-password"
         required
         minLength={12}
@@ -27,6 +28,7 @@ export function PasswordForm() {
         id="confirm"
         name="confirm"
         type="password"
+        reveal={{ show: t('auth.showPassword'), hide: t('auth.hidePassword') }}
         autoComplete="new-password"
         required
         label={t('account.confirmPassword')}
