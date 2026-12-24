@@ -171,7 +171,11 @@ export default async function OrgSettingsPage({ params, searchParams }: PageProp
 
       <Card className="rounded-2xl">
         <h2 className="mb-4 text-h3 font-bold text-navy-900">{t('settings.organization')}</h2>
-        <OrgSettingsForm org={org} editable={can('organization.write')} />
+        <OrgSettingsForm
+          org={org}
+          editable={can('organization.write')}
+          timezones={Intl.supportedValuesOf('timeZone')}
+        />
       </Card>
 
       {can('roles.read') && (

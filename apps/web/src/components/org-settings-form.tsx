@@ -1,14 +1,24 @@
 'use client';
 
-import { useActionState } from 'react';
-import { t } from '@sc/shared';
+import { useActionState, useState } from 'react';
+import { formatMoney, t } from '@sc/shared';
 import { Alert, Button, TextField } from '@sc/ui';
 import { updateOrganizationAction } from '@/lib/org/actions';
 import type { FormState } from '@/lib/forms';
 import type { OrgRow } from '@/lib/org/context';
+import { SelectField } from './select-field';
 
-export function OrgSettingsForm({ org, editable }: { org: OrgRow; editable: boolean }) {
+const languageName = (l: string) => new Intl.DisplayNames([l], { type: 'language' }).of(l) ?? l;
+
+export function OrgSettingsForm({ org, editable, timezones }: { org: OrgRow; editable: boolean; timezones: string[] }) {
   const [state, action, pending] = useActionState<FormState, FormData>(updateOrganizationAction, {});
+  const [locale, setLocale] = useState(org.locale);
+  const [timezone, setTimezone] = useState(org.timezone);
+  const cc = org.countries?.code;
+  const locales = [...new Set([org.locale, ...(cc ? [`fr-${cc}`, `en-${cc}`] : []), 'fr', 'en'])];
+  const zones = timezones.includes(org.timezone) ? timezones : [org.timezone, ...timezones];
+  // Live preview of what the choice changes: dates, times and amounts across the app.
+  const preview = `${new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeStyle: 'short', timeZone: timezone }).format(new Date())} · ${formatMoney(15000, org.currency_code, locale)}`;
   const fe = state.fieldErrors ?? {};
   const f = (k: string) => fe[k] && t(fe[k]);
   return (
@@ -71,14 +81,37 @@ export function OrgSettingsForm({ org, editable }: { org: OrgRow; editable: bool
           defaultValue={org.primary_color ?? undefined}
           error={f('primaryColor')}
         />
-        <TextField id="s-locale" name="locale" label={t('org.locale')} defaultValue={org.locale} error={f('locale')} />
-        <TextField
+        <SelectField
+          id="s-locale"
+          name="locale"
+          label={t('org.locale')}
+          value={locale}
+          onChange={(e) => setLocale(e.target.value)}
+          error={f('locale')}
+        >
+          {locales.map((l) => (
+            <option key={l} value={l}>
+              {languageName(l)}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
           id="s-tz"
           name="timezone"
           label={t('org.timezone')}
-          defaultValue={org.timezone}
+          value={timezone}
+          onChange={(e) => setTimezone(e.target.value)}
           error={f('timezone')}
-        />
+        >
+          {zones.map((z) => (
+            <option key={z} value={z}>
+              {z.replaceAll('_', ' ')}
+            </option>
+          ))}
+        </SelectField>
+        <p className="text-app text-muted-strong sm:col-span-2" aria-live="polite" suppressHydrationWarning>
+          {t('settings.preview')} : {preview}
+        </p>
       </fieldset>
       <div className="flex flex-col gap-3 sm:col-span-2">
         {state.error && <Alert tone="error">{t(state.error)}</Alert>}

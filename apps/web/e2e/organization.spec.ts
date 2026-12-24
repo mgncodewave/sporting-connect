@@ -39,6 +39,14 @@ test('create an organization, secure the admin with 2FA, invite a treasurer', as
   await expect(page).toHaveURL(/\/settings\?welcome=1$/);
   await expect(page.getByText('Votre organisation est créée')).toBeVisible();
 
+  // Language and time zone are picked from lists; the choice is saved.
+  await page.getByLabel('Fuseau horaire').selectOption('Europe/Paris');
+  await expect(page.getByText(/^Aperçu :/)).toBeVisible();
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+  await expect(page.getByText('Modifications enregistrées.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('Fuseau horaire')).toHaveValue('Europe/Paris');
+
   // Invitation link for a treasurer.
   await page.getByLabel('E-mail de la personne invitée').fill(treasurerEmail);
   await page.getByLabel('Rôle', { exact: true }).selectOption({ label: 'Trésorier' });
