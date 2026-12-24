@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { t } from '@sc/shared';
 import { PillNav } from '@sc/ui';
 import { NavScroller } from '@/components/nav-scroller';
+import { HelpLink } from '@/components/help-link';
 import { getOrgContext } from '@/lib/org/context';
 
 export default async function OrgLayout({ children, params }: LayoutProps<'/app/[orgId]'>) {
@@ -72,6 +73,7 @@ export default async function OrgLayout({ children, params }: LayoutProps<'/app/
               )}
             />
           </NavScroller>
+          <HelpLink base={base} />
           {/* M10-01: in-app notifications */}
           <ActiveLink
             href={`${base}/notifications`}
