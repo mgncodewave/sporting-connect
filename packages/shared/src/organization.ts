@@ -46,10 +46,20 @@ export const orgIdentitySchema = z.object({
     .transform((v) => v || undefined),
 });
 
+/** True for an IANA time zone the runtime knows (e.g. Africa/Libreville). */
+export function isTimeZone(v: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: v });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const orgRegionalSchema = z.object({
   countryCode: z.string().regex(/^[A-Z]{2}$/, 'country.required'),
   locale: z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$/, 'locale.invalid'),
-  timezone: z.string().min(1, 'timezone.required').max(64),
+  timezone: z.string().min(1, 'timezone.required').max(64).refine(isTimeZone, 'timezone.required'),
   currencyCode: z.string().regex(/^[A-Z]{3}$/, 'currency.invalid'),
 });
 

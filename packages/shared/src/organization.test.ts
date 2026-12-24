@@ -31,6 +31,9 @@ describe('createOrganizationSchema', () => {
     expect(createOrganizationSchema.safeParse({ ...valid, phone: '0102' }).success).toBe(false);
     expect(createOrganizationSchema.safeParse({ ...valid, disciplineCodes: ['a1', 'a1'] }).success).toBe(false);
   });
+  it('rejects an unknown time zone', () => {
+    expect(createOrganizationSchema.safeParse({ ...valid, timezone: 'Mars/Olympus' }).success).toBe(false);
+  });
   it('rejects a foundation date in the future', () => {
     expect(createOrganizationSchema.safeParse({ ...valid, foundedOn: '2999-01-01' }).success).toBe(false);
   });
